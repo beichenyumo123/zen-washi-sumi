@@ -1,0 +1,196 @@
+/* =============================================================================
+   Zen Washi & Sumi (和纸与松烟墨) — Toast Notifications (#zen-toast-container / .zen-toast)
+   -----------------------------------------------------------------------------
+   1. 修复遮挡与定位：将 #zen-toast-container 相对内容视口容器 #tabbrowser-tabbox
+      定位（置于融合顶栏下方、红绿灯外侧），配合 blended-island.css 解除
+      #zen-tabbox-wrapper 层叠封锁，彻底避免提示框被顶栏压住或盖住红绿灯。
+   2. 和纸与松烟墨重绘：同步 --zenwashi-bg-urlbar / 墨字 / 发丝边框 / 纸面投影，
+      以及 .zen-toast 内操作按钮（如 #zen-copy-current-url-button）的矿物强调色质感。
+   3. 胶囊圆角可控：通过 Sine 设置项 zenwashi.toast.radius（默认 9999px 全圆胶囊），
+      并按同心圆弧公式同步计算内部按钮圆角。
+   ============================================================================= */
+
+:root {
+  --zenwashi-toast-radius: 9999px;
+  --zenwashi-toast-corner-shape: round;
+}
+
+@media (-moz-pref("zenwashi.toast.radius", "0px")) {
+  :root {
+    --zenwashi-toast-radius: 0px;
+    --zenwashi-toast-corner-shape: var(--zenwashi-corner-shape, round);
+  }
+}
+
+@media (-moz-pref("zenwashi.toast.radius", "8px")) {
+  :root {
+    --zenwashi-toast-radius: 8px;
+    --zenwashi-toast-corner-shape: var(--zenwashi-corner-shape, round);
+  }
+}
+
+@media (-moz-pref("zenwashi.toast.radius", "12px")) {
+  :root {
+    --zenwashi-toast-radius: 12px;
+    --zenwashi-toast-corner-shape: var(--zenwashi-corner-shape, round);
+  }
+}
+
+@media (-moz-pref("zenwashi.toast.radius", "16px")) {
+  :root {
+    --zenwashi-toast-radius: 16px;
+    --zenwashi-toast-corner-shape: var(--zenwashi-corner-shape, round);
+  }
+}
+
+@media (-moz-pref("zenwashi.toast.radius", "20px")) {
+  :root {
+    --zenwashi-toast-radius: 20px;
+    --zenwashi-toast-corner-shape: var(--zenwashi-corner-shape, round);
+  }
+}
+
+@media (-moz-pref("zenwashi.toast.radius", "9999px")) {
+  :root {
+    --zenwashi-toast-radius: 9999px;
+    --zenwashi-toast-corner-shape: round;
+  }
+}
+
+#tabbrowser-tabbox {
+  position: relative !important;
+}
+
+#zen-toast-container {
+  position: absolute !important;
+  inset-block-start: 14px !important;
+  inset-inline-start: 14px !important;
+  inset-inline-end: auto !important;
+  inset-block-end: auto !important;
+  z-index: 1000 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+:root[data-blended-split-bars="true"] #zen-toast-container {
+  inset-block-start: calc(var(--blended-addressbar-native-height, 36px) + 18px) !important;
+}
+
+#zen-toast-container .zen-toast {
+  pointer-events: auto !important;
+  align-items: center !important;
+  padding-block: 8px !important;
+  padding-inline: 16px !important;
+  background: var(--zenwashi-bg-urlbar, var(--zenwashi-bg-surface)) !important;
+  background-color: var(--zenwashi-bg-urlbar, var(--zenwashi-bg-surface)) !important;
+  background-image: none !important;
+  color: var(--zenwashi-fg-primary) !important;
+  border: 1px solid var(--zenwashi-border-distinct) !important;
+  border-radius: var(--zenwashi-toast-radius, 9999px) !important;
+  corner-shape: var(--zenwashi-toast-corner-shape, round) !important;
+  box-shadow:
+    0 12px 30px light-dark(rgba(38, 36, 33, 0.14), rgba(0, 0, 0, 0.58)),
+    0 3px 10px light-dark(rgba(38, 36, 33, 0.08), rgba(0, 0, 0, 0.36)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.08)) !important;
+  --zen-colors-tertiary: var(--zenwashi-bg-urlbar, var(--zenwashi-bg-surface)) !important;
+  --zen-primary-color: var(--zenwashi-accent) !important;
+}
+
+#zen-toast-container .zen-toast[button="true"] {
+  gap: 10px !important;
+  padding-block: 6px !important;
+  padding-inline: 12px !important;
+}
+
+/* 复制链接提示的图标按钮在视觉左侧：让左侧留白与上下 6px 保持一致，使圆形/圆角按钮同心贴合 */
+#zen-toast-container .zen-toast[button="true"]:has(> #zen-copy-current-url-button) {
+  padding-block: 6px !important;
+  padding-inline: 6px 16px !important;
+}
+
+#zen-toast-container .zen-toast :is(label, description) {
+  color: var(--zenwashi-fg-primary) !important;
+}
+
+#zen-toast-container .zen-toast button {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: color-mix(in srgb, var(--zenwashi-fg-primary) 7%, transparent) !important;
+  background-color: color-mix(in srgb, var(--zenwashi-fg-primary) 7%, transparent) !important;
+  background-image: none !important;
+  color: var(--zenwashi-fg-primary) !important;
+  font-family: inherit !important;
+  border: 1px solid var(--zenwashi-border-subtle) !important;
+  border-radius: min(
+    var(--zenwashi-toast-radius, 9999px),
+    max(4px, calc(var(--zenwashi-toast-radius, 9999px) - 6px))
+  ) !important;
+  corner-shape: var(--zenwashi-toast-corner-shape, round) !important;
+  box-shadow: none !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 4px 8px !important;
+  cursor: pointer !important;
+  -moz-context-properties: fill, fill-opacity, stroke !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+  transition:
+    background-color var(--zenwashi-tap, 140ms) var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color var(--zenwashi-tap, 140ms) var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    color var(--zenwashi-tap, 140ms) var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--zenwashi-tap, 140ms) var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) !important;
+}
+
+#zen-toast-container .zen-toast button:hover {
+  background: color-mix(in srgb, var(--zenwashi-fg-primary) 12%, transparent) !important;
+  background-color: color-mix(in srgb, var(--zenwashi-fg-primary) 12%, transparent) !important;
+  border-color: var(--zenwashi-border-distinct) !important;
+}
+
+#zen-toast-container .zen-toast button:active {
+  transform: scale(0.96) !important;
+}
+
+#zen-toast-container .zen-toast button.primary,
+#zen-toast-container .zen-toast #zen-copy-current-url-button {
+  background: var(--zenwashi-accent-tint) !important;
+  background-color: var(--zenwashi-accent-tint) !important;
+  color: var(--zenwashi-accent) !important;
+  border-color: color-mix(in srgb, var(--zenwashi-accent) 30%, transparent) !important;
+}
+
+#zen-toast-container .zen-toast button.primary:hover,
+#zen-toast-container .zen-toast #zen-copy-current-url-button:hover {
+  background: color-mix(in srgb, var(--zenwashi-accent) 22%, transparent) !important;
+  background-color: color-mix(in srgb, var(--zenwashi-accent) 22%, transparent) !important;
+  border-color: color-mix(in srgb, var(--zenwashi-accent) 48%, transparent) !important;
+}
+
+#zen-toast-container .zen-toast button :is(.button-text, label) {
+  color: inherit !important;
+}
+
+#zen-toast-container .zen-toast button .button-icon {
+  -moz-context-properties: fill, fill-opacity, stroke !important;
+  fill: currentColor !important;
+  fill-opacity: 1 !important;
+  stroke: currentColor !important;
+  color: inherit !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #zen-toast-container .zen-toast button {
+    transition:
+      background-color var(--zenwashi-tap, 140ms) var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--zenwashi-tap, 140ms) var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--zenwashi-tap, 140ms) var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) !important;
+  }
+
+  #zen-toast-container .zen-toast button:active {
+    transform: none !important;
+  }
+}

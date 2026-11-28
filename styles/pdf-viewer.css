@@ -201,6 +201,57 @@
     }
   }
 
+  /* [方案 F] 雨过天青 · 汝窑青瓷 (Celadon & Obsidian) */
+  @media (-moz-pref("zenwashi.palette", "celadon")) {
+    :root:has(link[href^="resource://pdf.js"]) {
+      --zenwashi-pdf-canvas: light-dark(#D8E4E0, #0F1514);
+      --zenwashi-pdf-page: light-dark(#F8FBFA, #1C2625);
+      --zenwashi-pdf-chrome: light-dark(#E5EEEB, #131A19);
+      --zenwashi-pdf-chrome-alt: light-dark(#D8E4E0, #253331);
+      --zenwashi-pdf-fg: light-dark(#1F2B29, #DCE7E4);
+      --zenwashi-pdf-fg-dim: light-dark(#4E625E, #93AAA5);
+      --zenwashi-pdf-line: light-dark(rgba(31, 43, 41, 0.13), rgba(220, 231, 228, 0.10));
+      --zenwashi-pdf-sep: light-dark(rgba(31, 43, 41, 0.30), rgba(220, 231, 228, 0.18));
+      --zenwashi-pdf-shadow: light-dark(rgba(31, 43, 41, 0.12), rgba(0, 0, 0, 0.45));
+      --zenwashi-pdf-accent: light-dark(#2E7A70, #5EB3A6);
+      --zenwashi-pdf-accent-tint: light-dark(rgba(46, 122, 112, 0.18), rgba(94, 179, 166, 0.26));
+    }
+  }
+
+  /* [方案 G] 利休茶室 · 京抹茶与黑檀 (Matcha & Koku) */
+  @media (-moz-pref("zenwashi.palette", "matcha")) {
+    :root:has(link[href^="resource://pdf.js"]) {
+      --zenwashi-pdf-canvas: light-dark(#DFE4D4, #111510);
+      --zenwashi-pdf-page: light-dark(#FAFBF6, #20261F);
+      --zenwashi-pdf-chrome: light-dark(#ECEFE3, #161A15);
+      --zenwashi-pdf-chrome-alt: light-dark(#DFE4D4, #2B3329);
+      --zenwashi-pdf-fg: light-dark(#252C23, #E1E6DA);
+      --zenwashi-pdf-fg-dim: light-dark(#566152, #9BA593);
+      --zenwashi-pdf-line: light-dark(rgba(37, 44, 35, 0.13), rgba(225, 230, 218, 0.10));
+      --zenwashi-pdf-sep: light-dark(rgba(37, 44, 35, 0.30), rgba(225, 230, 218, 0.18));
+      --zenwashi-pdf-shadow: light-dark(rgba(37, 44, 35, 0.12), rgba(0, 0, 0, 0.45));
+      --zenwashi-pdf-accent: light-dark(#4D6B4A, #89AC7E);
+      --zenwashi-pdf-accent-tint: light-dark(rgba(77, 107, 74, 0.18), rgba(137, 172, 126, 0.26));
+    }
+  }
+
+  /* [方案 H] 枯山水 · 白砂与赤陶 (Karesansui & Terracotta) */
+  @media (-moz-pref("zenwashi.palette", "karesansui")) {
+    :root:has(link[href^="resource://pdf.js"]) {
+      --zenwashi-pdf-canvas: light-dark(#DFD8CE, #151210);
+      --zenwashi-pdf-page: light-dark(#F9F7F3, #26221F);
+      --zenwashi-pdf-chrome: light-dark(#EAE5DD, #1B1816);
+      --zenwashi-pdf-chrome-alt: light-dark(#DFD8CE, #342E2A);
+      --zenwashi-pdf-fg: light-dark(#2B2623, #E7E1D8);
+      --zenwashi-pdf-fg-dim: light-dark(#665E57, #ABA196);
+      --zenwashi-pdf-line: light-dark(rgba(43, 38, 35, 0.13), rgba(231, 225, 216, 0.10));
+      --zenwashi-pdf-sep: light-dark(rgba(43, 38, 35, 0.30), rgba(231, 225, 216, 0.18));
+      --zenwashi-pdf-shadow: light-dark(rgba(43, 38, 35, 0.12), rgba(0, 0, 0, 0.45));
+      --zenwashi-pdf-accent: light-dark(#B4533C, #D87A62);
+      --zenwashi-pdf-accent-tint: light-dark(rgba(180, 83, 60, 0.18), rgba(216, 122, 98, 0.26));
+    }
+  }
+
   /* --- 矿物强调色：覆盖上面的调色板默认值（可用 tools/sync-palettes.py 校验/同步） --- */
   /* >>> sync-palettes:pdf-accents:start >>> */
   @media (-moz-pref("zenwashi.accent", "umber")) {
@@ -261,6 +312,24 @@
     :root:has(link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#A55D6A, #C67C89);
       --zenwashi-pdf-accent-tint: light-dark(rgba(165, 93, 106, 0.18), rgba(198, 124, 137, 0.26));
+    }
+  }
+  @media (-moz-pref("zenwashi.accent", "celadon-jade")) {
+    :root:has(link[href^="resource://pdf.js"]) {
+      --zenwashi-pdf-accent: light-dark(#2E7A70, #5EB3A6);
+      --zenwashi-pdf-accent-tint: light-dark(rgba(46, 122, 112, 0.18), rgba(94, 179, 166, 0.26));
+    }
+  }
+  @media (-moz-pref("zenwashi.accent", "rikyu-matcha")) {
+    :root:has(link[href^="resource://pdf.js"]) {
+      --zenwashi-pdf-accent: light-dark(#4D6B4A, #89AC7E);
+      --zenwashi-pdf-accent-tint: light-dark(rgba(77, 107, 74, 0.18), rgba(137, 172, 126, 0.26));
+    }
+  }
+  @media (-moz-pref("zenwashi.accent", "terracotta")) {
+    :root:has(link[href^="resource://pdf.js"]) {
+      --zenwashi-pdf-accent: light-dark(#B4533C, #D87A62);
+      --zenwashi-pdf-accent-tint: light-dark(rgba(180, 83, 60, 0.18), rgba(216, 122, 98, 0.26));
     }
   }
   /* <<< sync-palettes:pdf-accents:end <<< */

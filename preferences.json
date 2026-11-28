@@ -41,6 +41,18 @@
       {
         "value": "blueberry-spritz",
         "label": "Blueberry Spritz 蓝莓起泡酒 (冷灰蓝/豆沙烟粉)"
+      },
+      {
+        "value": "celadon",
+        "label": "Celadon 雨过天青 · 汝窑青瓷 (天青釉/玄玉青)"
+      },
+      {
+        "value": "matcha",
+        "label": "Matcha 利休茶室 · 京抹茶 (草木灰绿/炭焙黑檀)"
+      },
+      {
+        "value": "karesansui",
+        "label": "Karesansui 枯山水 · 白砂赤陶 (白川砂/玄武岩)"
       }
     ]
   },
@@ -93,6 +105,18 @@
       {
         "value": "berry-mist",
         "label": "豆沙烟粉 (Dusty Berry)"
+      },
+      {
+        "value": "celadon-jade",
+        "label": "天青石 (Celadon Jade)"
+      },
+      {
+        "value": "rikyu-matcha",
+        "label": "利休抹茶 (Rikyu Matcha)"
+      },
+      {
+        "value": "terracotta",
+        "label": "赤陶柿涩 (Terracotta)"
       }
     ]
   },
@@ -798,6 +822,45 @@
     "property": "zenwashi.urlbar.float-centered",
     "label": "Center Cmd+T panel on content 新建标签页面板以「侧栏右侧的页面区域」为中心并垂直居中",
     "defaultValue": true
+  },
+  {
+    "type": "checkbox",
+    "property": "zenwashi.urlbar.title-display",
+    "label": "Show page title in URL bar 地址栏平时显示网页或文件标题（文字框悬停 400ms 后显示地址，离开 800ms 后平滑切回标题）",
+    "defaultValue": true
+  },
+  {
+    "type": "dropdown",
+    "property": "zenwashi.toast.radius",
+    "processAs": "var",
+    "label": "Toast corner radius 通知胶囊圆角（复制链接等提示条，内侧按钮同步同心圆角）",
+    "defaultValue": "9999px",
+    "options": [
+      {
+        "value": "9999px",
+        "label": "Capsule 全圆胶囊 (Default)"
+      },
+      {
+        "value": "20px",
+        "label": "20px 柔润胶囊"
+      },
+      {
+        "value": "16px",
+        "label": "16px 温润圆角"
+      },
+      {
+        "value": "12px",
+        "label": "12px 克制卡片"
+      },
+      {
+        "value": "8px",
+        "label": "8px 轻方卡"
+      },
+      {
+        "value": "0px",
+        "label": "0px 直角"
+      }
+    ]
   },
   {
     "type": "checkbox",

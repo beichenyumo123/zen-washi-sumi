@@ -1,0 +1,128 @@
+/* =============================================================================
+   Zen Washi & Sumi (和纸与松烟墨) — URL Bar Page Title Display
+   -----------------------------------------------------------------------------
+   平时在地址栏文字框内居中展示当前网页 / PDF 文档标题，仅当指针悬停在文字框区域
+   （.urlbar-input-box）400ms 后以舒缓的渐隐呼吸效果切为真实地址；离开 800ms 后呼吸切回标题。
+   行为由 js/urlbar-title-display.uc.js 驱动，偏好 zenwashi.urlbar.title-display。
+   ============================================================================= */
+
+:root {
+  --zw-urlbar-breathe-ease: cubic-bezier(0.37, 0, 0.63, 1);
+  --zw-urlbar-exhale-duration: 440ms;
+  --zw-urlbar-inhale-delay: 200ms;
+  --zw-urlbar-inhale-duration: 640ms;
+}
+
+.zenwashi-urlbar-title {
+  display: none;
+}
+
+@media not (-moz-pref("zenwashi.urlbar.title-display", false)) {
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"] .urlbar-input-box {
+    position: relative !important;
+  }
+
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"] .zenwashi-urlbar-title {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    padding-inline: 6px !important;
+    overflow: visible !important;
+    font-family: var(--zw-urlbar-font-family, inherit);
+    font-size: var(--zw-urlbar-font-size, inherit);
+    font-weight: var(--zw-urlbar-font-weight, inherit);
+    letter-spacing: var(--zw-urlbar-letter-spacing, inherit);
+    text-align: center !important;
+    color: inherit !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    transform-origin: center center !important;
+    opacity: 0 !important;
+    filter: blur(4px) !important;
+    transform: scale(0.982) !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      opacity var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease),
+      filter var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease),
+      transform var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease) !important;
+  }
+
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"] .zenwashi-urlbar-title-text {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    text-align: center !important;
+    line-height: normal !important;
+  }
+
+  /* 悬停呼吸切入地址态：标题正弦曲线缓慢呼出渐隐，200ms 后地址柔焦缓慢吸入浮现 */
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"] :is(#urlbar-input, #urlbar-scheme) {
+    opacity: 1 !important;
+    filter: none !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      opacity var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay),
+      filter var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay) !important;
+  }
+
+  /* 常态呼吸切回标题：地址缓慢渐隐散去，200ms 后标题从柔焦与微缩中舒缓呼吸显形 */
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"][data-zenwashi-title-showing="true"][pageproxystate="valid"]:not([focused]):not([focused="true"]):not([open]):not([breakout-extend]):not([breakout-extend="true"]):not([zen-floating-urlbar="true"]):not(:focus-within) :is(#urlbar-input, #urlbar-scheme) {
+    opacity: 0 !important;
+    filter: blur(3.5px) !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      opacity var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease),
+      filter var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease) !important;
+  }
+
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"][data-zenwashi-title-showing="true"][pageproxystate="valid"]:not([focused]):not([focused="true"]):not([open]):not([breakout-extend]):not([breakout-extend="true"]):not([zen-floating-urlbar="true"]):not(:focus-within) .zenwashi-urlbar-title {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: scale(1) !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      opacity var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay),
+      filter var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay),
+      transform var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay) !important;
+  }
+
+  /* 聚焦 / 编辑 / 展开态保持干脆响应，不拖慢点击或 Cmd+L 输入 */
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"]:is([focused], [focused="true"], [open], [breakout-extend], [breakout-extend="true"], [zen-floating-urlbar="true"], :focus-within) :is(#urlbar-input, #urlbar-scheme) {
+    opacity: 1 !important;
+    filter: none !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      opacity 140ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      filter 100ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) !important;
+  }
+
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"]:is([focused], [focused="true"], [open], [breakout-extend], [breakout-extend="true"], [zen-floating-urlbar="true"], :focus-within) .zenwashi-urlbar-title {
+    opacity: 0 !important;
+    filter: blur(2px) !important;
+    transform: scale(0.985) !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      opacity 120ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      filter 120ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 120ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) !important;
+  }
+}
+
+/* 保持单层 @media：系统开启「减弱动态效果」时去掉缩放与模糊，仅保留柔和透明度过渡 */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"] .zenwashi-urlbar-title,
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"] :is(#urlbar-input, #urlbar-scheme),
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"][data-zenwashi-title-showing="true"][pageproxystate="valid"]:not([focused]):not([focused="true"]):not([open]):not([breakout-extend]):not([breakout-extend="true"]):not([zen-floating-urlbar="true"]):not(:focus-within) :is(#urlbar-input, #urlbar-scheme),
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"][data-zenwashi-title-showing="true"][pageproxystate="valid"]:not([focused]):not([focused="true"]):not([open]):not([breakout-extend]):not([breakout-extend="true"]):not([zen-floating-urlbar="true"]):not(:focus-within) .zenwashi-urlbar-title,
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"]:is([focused], [focused="true"], [open], [breakout-extend], [breakout-extend="true"], [zen-floating-urlbar="true"], :focus-within) :is(#urlbar-input, #urlbar-scheme),
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"]:is([focused], [focused="true"], [open], [breakout-extend], [breakout-extend="true"], [zen-floating-urlbar="true"], :focus-within) .zenwashi-urlbar-title {
+    filter: none !important;
+    transform: none !important;
+  }
+}

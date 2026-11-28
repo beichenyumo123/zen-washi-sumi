@@ -127,7 +127,7 @@
 /* ================= 模式 0: No Animation (静态无动效) ================= */
 @media (-moz-pref("zenwashi.tab.switch-animation", 0)) {
   #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
-    transition: filter 0.42s ease, transform 0.42s ease, opacity 0.42s ease !important;
+    transition: none !important;
     scale: 1 !important;
     opacity: 1 !important;
     filter: none !important;
@@ -151,6 +151,9 @@
   scale: 1 !important;
   opacity: 1 !important;
   filter: none !important;
+  position: static !important;
+  pointer-events: auto !important;
+  z-index: auto !important;
 }
 
 
@@ -314,7 +317,7 @@
 }
 
 /* 亚克力地址栏（zen.theme.acrylic-urlbar）开启时保留磨砂，但把颜色换成和纸色 */
-@media -moz-pref("zen.theme.acrylic-urlbar") and (not (prefers-reduced-transparency: reduce)) {
+@media (-moz-pref("zen.theme.acrylic-urlbar")) and (not (prefers-reduced-transparency: reduce)) {
   :root:not([zen-no-acrylic="true"]) #urlbar:is([open], [breakout-extend]) > .urlbar-background {
     background-color: color-mix(in srgb, var(--zenwashi-bg-urlbar) 92%, transparent) !important;
     backdrop-filter: var(--zen-backdrop-underlay) blur(40px) !important;

@@ -392,7 +392,12 @@
 }
 
 :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-tabbox-wrapper {
-  position: relative !important;
+  position: static !important;
+  z-index: auto !important;
+}
+
+/* 保留网页层在顶栏阴影(z-index:4)之下，但不锁死 #zen-tabbox-wrapper 层叠上下文，避免把 #zen-toast-container 一起压在顶栏背后 */
+:root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #tabbrowser-tabbox > :not(#zen-toast-container) {
   z-index: 1 !important;
 }
 
@@ -404,6 +409,10 @@
   }
 
   :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-tabbox-wrapper {
+    z-index: auto !important;
+  }
+
+  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #tabbrowser-tabbox > :not(#zen-toast-container) {
     z-index: auto !important;
   }
 }

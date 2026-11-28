@@ -69,6 +69,39 @@
         --zwset-accent-tint: light-dark(rgba(165, 93, 106, 0.16), rgba(198, 124, 137, 0.24));
       }
     }
+    @media (-moz-pref("zenwashi.palette", "celadon")) {
+      :root {
+        --zwset-bg: light-dark(#E5EEEB, #131A19);
+        --zwset-card: light-dark(#F8FBFA, #1C2625);
+        --zwset-fg: light-dark(#1F2B29, #DCE7E4);
+        --zwset-fg-dim: light-dark(#4E625E, #93AAA5);
+        --zwset-line: light-dark(rgba(31, 43, 41, 0.11), rgba(220, 231, 228, 0.10));
+        --zwset-accent: light-dark(#2E7A70, #5EB3A6);
+        --zwset-accent-tint: light-dark(rgba(46, 122, 112, 0.16), rgba(94, 179, 166, 0.22));
+      }
+    }
+    @media (-moz-pref("zenwashi.palette", "matcha")) {
+      :root {
+        --zwset-bg: light-dark(#ECEFE3, #161A15);
+        --zwset-card: light-dark(#FAFBF6, #20261F);
+        --zwset-fg: light-dark(#252C23, #E1E6DA);
+        --zwset-fg-dim: light-dark(#566152, #9BA593);
+        --zwset-line: light-dark(rgba(37, 44, 35, 0.11), rgba(225, 230, 218, 0.10));
+        --zwset-accent: light-dark(#4D6B4A, #89AC7E);
+        --zwset-accent-tint: light-dark(rgba(77, 107, 74, 0.16), rgba(137, 172, 126, 0.22));
+      }
+    }
+    @media (-moz-pref("zenwashi.palette", "karesansui")) {
+      :root {
+        --zwset-bg: light-dark(#EAE5DD, #1B1816);
+        --zwset-card: light-dark(#F9F7F3, #26221F);
+        --zwset-fg: light-dark(#2B2623, #E7E1D8);
+        --zwset-fg-dim: light-dark(#665E57, #ABA196);
+        --zwset-line: light-dark(rgba(43, 38, 35, 0.11), rgba(231, 225, 216, 0.10));
+        --zwset-accent: light-dark(#B4533C, #D87A62);
+        --zwset-accent-tint: light-dark(rgba(180, 83, 60, 0.16), rgba(216, 122, 98, 0.22));
+      }
+    }
     @media (-moz-pref("zenwashi.accent", "umber")) {
       :root {
         --zwset-accent: light-dark(#78563D, #D49852);
@@ -127,6 +160,24 @@
       :root {
         --zwset-accent: light-dark(#A55D6A, #C67C89);
         --zwset-accent-tint: light-dark(rgba(165, 93, 106, 0.16), rgba(198, 124, 137, 0.24));
+      }
+    }
+    @media (-moz-pref("zenwashi.accent", "celadon-jade")) {
+      :root {
+        --zwset-accent: light-dark(#2E7A70, #5EB3A6);
+        --zwset-accent-tint: light-dark(rgba(46, 122, 112, 0.16), rgba(94, 179, 166, 0.22));
+      }
+    }
+    @media (-moz-pref("zenwashi.accent", "rikyu-matcha")) {
+      :root {
+        --zwset-accent: light-dark(#4D6B4A, #89AC7E);
+        --zwset-accent-tint: light-dark(rgba(77, 107, 74, 0.16), rgba(137, 172, 126, 0.22));
+      }
+    }
+    @media (-moz-pref("zenwashi.accent", "terracotta")) {
+      :root {
+        --zwset-accent: light-dark(#B4533C, #D87A62);
+        --zwset-accent-tint: light-dark(rgba(180, 83, 60, 0.16), rgba(216, 122, 98, 0.22));
       }
     }
     /* <<< sync-palettes:settings:end <<< */

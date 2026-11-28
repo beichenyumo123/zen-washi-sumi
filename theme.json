@@ -64,6 +64,13 @@
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
+    },
+    "js/urlbar-title-display.uc.js": {
+      "name": "Washi URL bar page title display",
+      "description": "Displays the active page or PDF title in the URL bar at rest, smoothly revealing the URL after hovering the text box area.",
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
     }
   },
   "preferences": "preferences.json",

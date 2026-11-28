@@ -102,6 +102,7 @@
   win.addEventListener("TabClose", (e) => {
     if (e.target) {
       busySince.delete(e.target);
+      sync();
     }
   });
 })();
