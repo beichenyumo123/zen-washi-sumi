@@ -29,6 +29,7 @@
     align-items: center !important;
     justify-content: center !important;
     min-width: 0 !important;
+    box-sizing: border-box !important;
     padding-inline: 6px !important;
     overflow: visible !important;
     font-family: var(--zw-urlbar-font-family, inherit);
@@ -50,6 +51,19 @@
       transform var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease) !important;
   }
 
+  /* 锚定到不变的那一侧边缘并锁死居中共用宽度，避免右侧 #urlbar-zoom-button(110%) 悬停展开时文字抖动闪烁 */
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"][data-zenwashi-center-anchor="left"] .zenwashi-urlbar-title {
+    left: 0 !important;
+    right: auto !important;
+    width: min(100%, var(--zw-urlbar-center-width, 100%)) !important;
+  }
+
+  :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"][data-zenwashi-center-anchor="right"] .zenwashi-urlbar-title {
+    left: auto !important;
+    right: 0 !important;
+    width: min(100%, var(--zw-urlbar-center-width, 100%)) !important;
+  }
+
   :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"] .zenwashi-urlbar-title-text {
     display: block !important;
     flex: 1 1 auto !important;
@@ -59,6 +73,31 @@
     text-overflow: ellipsis !important;
     text-align: center !important;
     line-height: normal !important;
+  }
+
+  /* 未聚焦态下 URL 文本与居中标题共享同一视觉中心（对齐顶栏中轴），呼吸切换不发生左右跳变；点击聚焦编辑时还原左对齐 */
+  :root:not([customizing]) #urlbar:not([focused]):not([focused="true"]):not([open]):not([breakout-extend]):not([breakout-extend="true"]):not([zen-floating-urlbar="true"]):not(:focus-within) #urlbar-input {
+    box-sizing: border-box !important;
+    text-align: center !important;
+    padding-inline: 6px !important;
+  }
+
+  :root:not([customizing]) #urlbar[data-zenwashi-center-anchor="left"]:not([focused]):not([focused="true"]):not([open]):not([breakout-extend]):not([breakout-extend="true"]):not([zen-floating-urlbar="true"]):not(:focus-within) #urlbar-input {
+    flex: 0 1 var(--zw-urlbar-center-width, 100%) !important;
+    width: min(100%, var(--zw-urlbar-center-width, 100%)) !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+  }
+
+  :root:not([customizing]) #urlbar[data-zenwashi-center-anchor="right"]:not([focused]):not([focused="true"]):not([open]):not([breakout-extend]):not([breakout-extend="true"]):not([zen-floating-urlbar="true"]):not(:focus-within) #urlbar-input {
+    flex: 0 1 var(--zw-urlbar-center-width, 100%) !important;
+    width: min(100%, var(--zw-urlbar-center-width, 100%)) !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
   }
 
   /* 悬停呼吸切入地址态：标题正弦曲线缓慢呼出渐隐，200ms 后地址柔焦缓慢吸入浮现 */

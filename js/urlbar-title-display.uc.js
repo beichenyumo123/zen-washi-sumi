@@ -24,6 +24,7 @@
 
   const ATTR_READY = "data-zenwashi-title-ready";
   const ATTR_SHOWING = "data-zenwashi-title-showing";
+  const ATTR_ANCHOR = "data-zenwashi-center-anchor";
   const OVERLAY_CLASS = "zenwashi-urlbar-title";
   const TEXT_CLASS = "zenwashi-urlbar-title-text";
   const HTML_NS = "http://www.w3.org/1999/xhtml";
@@ -175,6 +176,23 @@
     return (tab.label || browser.contentTitle || "").trim();
   }
 
+  function getTopNavbarTarget() {
+    if (root.getAttribute("zen-single-toolbar") === "true" || !bar) {
+      return null;
+    }
+    const wrapper = doc.getElementById("zen-appcontent-navbar-wrapper");
+    if (!wrapper || !wrapper.contains(bar)) {
+      return null;
+    }
+    if (root.hasAttribute("data-blended-sidebar-column")) {
+      const inner = doc.getElementById("zen-appcontent-navbar-container");
+      if (inner && inner.contains(bar)) {
+        return inner;
+      }
+    }
+    return wrapper;
+  }
+
   function syncMetricsNow() {
     metricsRafId = 0;
     if (!inputBox || !inputEl || !inputBox.isConnected || !inputEl.isConnected) {
@@ -186,6 +204,38 @@
     setCssVarIfChanged(boxStyle, "--zw-urlbar-font-size", cs.fontSize);
     setCssVarIfChanged(boxStyle, "--zw-urlbar-font-weight", cs.fontWeight);
     setCssVarIfChanged(boxStyle, "--zw-urlbar-letter-spacing", cs.letterSpacing);
+
+    if (!isBarInteractive()) {
+      let anchor = "";
+      let centerWidth = "";
+      const navTarget = getTopNavbarTarget();
+      if (navTarget) {
+        const navRect = navTarget.getBoundingClientRect();
+        const boxRect = inputBox.getBoundingClientRect();
+        if (navRect.width > 0 && boxRect.width > 0) {
+          const navMid = navRect.left + navRect.width / 2;
+          const boxMid = boxRect.left + boxRect.width / 2;
+          const delta = navMid - boxMid;
+          const minUsable = Math.min(boxRect.width, 180);
+          if (delta < -0.5) {
+            anchor = "left";
+            centerWidth = `${Math.max(minUsable, 2 * (navMid - boxRect.left)).toFixed(2)}px`;
+          } else if (delta > 0.5) {
+            anchor = "right";
+            centerWidth = `${Math.max(minUsable, 2 * (boxRect.right - navMid)).toFixed(2)}px`;
+          }
+        }
+      }
+      if (anchor) {
+        if (bar.getAttribute(ATTR_ANCHOR) !== anchor) {
+          bar.setAttribute(ATTR_ANCHOR, anchor);
+        }
+        setCssVarIfChanged(boxStyle, "--zw-urlbar-center-width", centerWidth);
+      } else {
+        bar.removeAttribute(ATTR_ANCHOR);
+        boxStyle.removeProperty("--zw-urlbar-center-width");
+      }
+    }
   }
 
   function scheduleMetricsSync() {
@@ -320,6 +370,15 @@
     scheduleLeaveRestore();
   }
 
+  function onInputBoxMouseDown(event) {
+    if (!isEnabled() || !inputEl || isBarInteractive()) {
+      return;
+    }
+    if (event.button === 0 && event.target === inputBox) {
+      inputEl.focus();
+    }
+  }
+
   function onFocusIn() {
     clearTimers();
     renderState();
@@ -336,6 +395,7 @@
       pointerInside = inputBox.matches(":hover");
       urlRevealed = true;
       renderState();
+      scheduleMetricsSync();
       if (!pointerInside) {
         scheduleLeaveRestore();
       }
@@ -415,6 +475,7 @@
 
     inputBox.addEventListener("pointerenter", onPointerEnter);
     inputBox.addEventListener("pointerleave", onPointerLeave);
+    inputBox.addEventListener("mousedown", onInputBoxMouseDown);
     bar.addEventListener("focusin", onFocusIn);
     bar.addEventListener("focusout", onFocusOut);
     win.addEventListener("blur", onWindowBlur);
@@ -442,13 +503,31 @@
     });
     rootObserver.observe(root, {
       attributes: true,
-      attributeFilter: ["customizing", "zen-single-toolbar", "zen-compact-mode"],
+      attributeFilter: [
+        "customizing",
+        "zen-single-toolbar",
+        "zen-compact-mode",
+        "zen-sidebar-expanded",
+        "data-blended-sidebar-column",
+      ],
     });
 
+    win.addEventListener("resize", scheduleMetricsSync);
+
     if (typeof win.ResizeObserver === "function") {
-      boxResizeObserver = new win.ResizeObserver(scheduleMetricsSync);
+      boxResizeObserver = new win.ResizeObserver(() => {
+        if (metricsRafId) {
+          win.cancelAnimationFrame(metricsRafId);
+          metricsRafId = 0;
+        }
+        syncMetricsNow();
+      });
       boxResizeObserver.observe(inputBox);
       boxResizeObserver.observe(inputEl);
+      const navWrapper = doc.getElementById("zen-appcontent-navbar-wrapper");
+      if (navWrapper) {
+        boxResizeObserver.observe(navWrapper);
+      }
     }
 
     progressListener = {
@@ -481,11 +560,13 @@
     if (inputBox) {
       inputBox.removeEventListener("pointerenter", onPointerEnter);
       inputBox.removeEventListener("pointerleave", onPointerLeave);
+      inputBox.removeEventListener("mousedown", onInputBoxMouseDown);
       for (const prop of [
         "--zw-urlbar-font-family",
         "--zw-urlbar-font-size",
         "--zw-urlbar-font-weight",
         "--zw-urlbar-letter-spacing",
+        "--zw-urlbar-center-width",
       ]) {
         inputBox.style.removeProperty(prop);
       }
@@ -495,8 +576,10 @@
       bar.removeEventListener("focusout", onFocusOut);
       bar.removeAttribute(ATTR_READY);
       bar.removeAttribute(ATTR_SHOWING);
+      bar.removeAttribute(ATTR_ANCHOR);
     }
     win.removeEventListener("blur", onWindowBlur);
+    win.removeEventListener("resize", scheduleMetricsSync);
     win.gBrowser?.tabContainer?.removeEventListener("TabSelect", onTabSelect);
     win.gBrowser?.tabContainer?.removeEventListener("TabAttrModified", onTabAttrModified);
     if (progressListener) {
