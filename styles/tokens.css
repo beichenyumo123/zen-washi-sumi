@@ -173,50 +173,69 @@
   }
 }
 
-/* 内陷凹槽档位：外框退去外部漫射投影与生硬白边，仅保留克制的凹槽切边；
-   内陷深影则由 --zenwashi-content-inset-shadow 交给前景遮罩层压在 <browser> 之上绘制。 */
+/* 内陷凹槽档位：外框退去外部漫射投影，保留克制的凹槽切边与底沿受光亮边（Bevel Catchlight）；
+   内陷深影则由 --zenwashi-content-inset-shadow 交给前景遮罩层压在 <browser> 之上绘制，
+   按物理顶光分层：四周接触缝 + 顶边主投影 + 左右对称侧壁遮蔽影（AO）+ 底边轻接触暗角。 */
 @media (-moz-pref("zenwashi.content.shadow", "recessed")) {
   :root {
     --zenwashi-paper-shadow:
-      0 0 0 0.75px rgba(24, 28, 34, 0.08);
+      0 0 0 0.75px rgba(24, 28, 34, 0.11),
+      0 1px 0 rgba(255, 255, 255, 0.65),
+      0 2px 4px rgba(255, 255, 255, 0.28);
     --zenwashi-content-inset-shadow:
-      inset 0 1.5px 3px rgba(20, 24, 30, 0.16),
-      inset 0 7px 16px -4px rgba(20, 24, 30, 0.22),
-      inset 0 0 14px 1px rgba(20, 24, 30, 0.10);
+      inset 0 0 0 0.75px rgba(20, 24, 30, 0.09),
+      inset 0 2px 4px rgba(20, 24, 30, 0.16),
+      inset 0 6px 14px -3px rgba(20, 24, 30, 0.18),
+      inset 3px 0 8px -2px rgba(20, 24, 30, 0.13),
+      inset -3px 0 8px -2px rgba(20, 24, 30, 0.13),
+      inset 0 -2px 6px -2px rgba(20, 24, 30, 0.09);
   }
 }
 
 @media (-moz-pref("zenwashi.content.shadow", "recessed")) and (prefers-color-scheme: dark) {
   :root {
     --zenwashi-paper-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.42),
-      0 1px 3px rgba(255, 255, 255, 0.05);
+      0 0 0 1px rgba(0, 0, 0, 0.45),
+      0 1px 0 rgba(255, 255, 255, 0.08),
+      0 2px 4px rgba(255, 255, 255, 0.04);
     --zenwashi-content-inset-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.34),
       inset 0 2px 4px rgba(0, 0, 0, 0.50),
-      inset 0 8px 18px -4px rgba(0, 0, 0, 0.54),
-      inset 0 0 14px 2px rgba(0, 0, 0, 0.30);
+      inset 0 7px 16px -3px rgba(0, 0, 0, 0.50),
+      inset 4px 0 10px -2px rgba(0, 0, 0, 0.38),
+      inset -4px 0 10px -2px rgba(0, 0, 0, 0.38),
+      inset 0 -2px 8px -2px rgba(0, 0, 0, 0.26);
   }
 }
 
 @media (-moz-pref("zenwashi.content.shadow", "recessed-deep")) {
   :root {
     --zenwashi-paper-shadow:
-      0 0 0 0.75px rgba(20, 24, 30, 0.12);
+      0 0 0 0.75px rgba(20, 24, 30, 0.15),
+      0 1px 0 rgba(255, 255, 255, 0.72),
+      0 2px 5px rgba(255, 255, 255, 0.32);
     --zenwashi-content-inset-shadow:
-      inset 0 2px 4px rgba(20, 24, 30, 0.22),
-      inset 0 10px 24px -4px rgba(20, 24, 30, 0.30),
-      inset 0 0 18px 2px rgba(20, 24, 30, 0.16);
+      inset 0 0 0 0.75px rgba(20, 24, 30, 0.13),
+      inset 0 2.5px 5px rgba(20, 24, 30, 0.22),
+      inset 0 9px 22px -3px rgba(20, 24, 30, 0.26),
+      inset 5px 0 12px -2px rgba(20, 24, 30, 0.19),
+      inset -5px 0 12px -2px rgba(20, 24, 30, 0.19),
+      inset 0 -3px 9px -2px rgba(20, 24, 30, 0.14);
   }
 }
 
 @media (-moz-pref("zenwashi.content.shadow", "recessed-deep")) and (prefers-color-scheme: dark) {
   :root {
     --zenwashi-paper-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.56),
-      0 1px 4px rgba(255, 255, 255, 0.06);
+      0 0 0 1px rgba(0, 0, 0, 0.58),
+      0 1px 0 rgba(255, 255, 255, 0.10),
+      0 2px 5px rgba(255, 255, 255, 0.05);
     --zenwashi-content-inset-shadow:
-      inset 0 3px 6px rgba(0, 0, 0, 0.68),
-      inset 0 12px 28px -4px rgba(0, 0, 0, 0.72),
-      inset 0 0 22px 4px rgba(0, 0, 0, 0.42);
+      inset 0 0 0 1px rgba(0, 0, 0, 0.44),
+      inset 0 3px 6px rgba(0, 0, 0, 0.66),
+      inset 0 11px 26px -3px rgba(0, 0, 0, 0.68),
+      inset 6px 0 14px -2px rgba(0, 0, 0, 0.50),
+      inset -6px 0 14px -2px rgba(0, 0, 0, 0.50),
+      inset 0 -3px 10px -2px rgba(0, 0, 0, 0.36);
   }
 }
