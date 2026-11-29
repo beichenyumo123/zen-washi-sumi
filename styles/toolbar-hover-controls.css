@@ -1,0 +1,341 @@
+/* =============================================================================
+   Zen Washi & Sumi (和纸与松烟墨) — Hover-Only Top Toolbar Controls
+   -----------------------------------------------------------------------------
+   常态下隐藏顶栏两侧及地址栏内部操作按钮，仅保留窗口红绿灯与居中的网页/文件标题；
+   仅在鼠标悬浮到各自对应按钮区域（或按钮触发菜单、提示状态激活、页面加载停止按钮
+   显示、地址栏聚焦/展开）时原地以柔焦呼吸效果显现，不折叠占位宽度，确保居中文字零抖动。
+   偏好开关：zenwashi.urlbar.hover-controls（默认开启）。
+   ============================================================================= */
+
+:root {
+  --zw-toolbar-inhale-ease: var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  --zw-toolbar-exhale-ease: var(--zw-urlbar-breathe-ease, cubic-bezier(0.37, 0, 0.63, 1));
+  --zw-toolbar-inhale-duration: 320ms;
+  --zw-toolbar-exhale-duration: 380ms;
+  --zw-toolbar-exhale-delay: 180ms;
+}
+
+@media not (-moz-pref("zenwashi.urlbar.hover-controls", false)) {
+  /* ---------------------------------------------------------------------------
+     1. 常态收隐（保持原位占位，以透明度 + 轻柔模糊 + 微缩做呼吸退隐）
+        注意：各分支保持逗号分隔而非合并进同一个外层 :is()，避免高优先级分支
+        （如 #identity-box > ...）抬高其他分支的特异性而压制后续显隐规则。
+     --------------------------------------------------------------------------- */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar-customization-target > :not(#urlbar-container, .titlebar-buttonbox-container, toolbarspring, toolbarspacer, toolbarseparator, toolbartabstop, [id^="customizableui-special-"]),
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar > :is(#PanelUI-button, #nav-bar-overflow-button, #unified-extensions-button),
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container > :is(
+    #trust-icon-container,
+    #tracking-protection-icon-container,
+    #zen-site-data-icon-button,
+    #zen-copy-url-button,
+    #page-action-buttons,
+    #urlbar-revert-button-container,
+    .urlbar-go-button
+  ),
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) #identity-box > :is(
+    #zen-site-data-icon-button,
+    #identity-icon-box,
+    #identity-permission-box
+  ) {
+    transform-origin: center center;
+    opacity: 0 !important;
+    filter: blur(3px) !important;
+    scale: 0.9 !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      fill var(--blended-addressbar-color-transition, 0ms linear),
+      stroke var(--blended-addressbar-color-transition, 0ms linear),
+      opacity var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
+      filter var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
+      scale var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay) !important;
+  }
+
+  /* 覆盖 viewport-motion.css 的 #urlbar:hover 展开规则：
+     仅悬停地址栏居中标题时不弹出 110% 缩放按钮，改为跟随右侧操作区（区 C）或聚焦态呼吸显现。 */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]):hover #urlbar-zoom-button:not([hidden]) {
+    max-width: 0 !important;
+    min-width: 0 !important;
+    padding-inline: 0 !important;
+    margin-inline: 0 !important;
+    opacity: 0 !important;
+    filter: blur(3px) !important;
+    scale: 0.9 !important;
+    pointer-events: none !important;
+    transition:
+      opacity var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
+      filter var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
+      scale var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
+      max-width 280ms var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
+      padding-inline 280ms var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
+      margin-inline 280ms var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay) !important;
+  }
+
+  /* ---------------------------------------------------------------------------
+     2. 独立区域悬浮触发（各区互不干扰，严格避免嵌套 :has()）
+     --------------------------------------------------------------------------- */
+
+  /* 区 A：左侧导航与左置按钮组（← → ↻ 等，位于 #urlbar-container 之前）
+     使用 `~ #urlbar-container` 表达“位于地址栏左侧”，避免嵌套 :has() 导致整条规则失效。 */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar-customization-target:has(
+    > :not(#urlbar-container, .titlebar-buttonbox-container, toolbarspring, toolbarspacer, toolbarseparator, toolbartabstop, [id^="customizableui-special-"]):is(:hover, :focus-within, [open], [open="true"], [aria-expanded="true"]) ~ #urlbar-container
+  ) > :not(#urlbar-container, .titlebar-buttonbox-container, toolbarspring, toolbarspacer, toolbarseparator, toolbartabstop, [id^="customizableui-special-"]):has(~ #urlbar-container) {
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      fill var(--blended-addressbar-color-transition, 0ms linear),
+      stroke var(--blended-addressbar-color-transition, 0ms linear),
+      opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+
+  /* 区 B：地址栏复制链接按钮（🔗 #zen-copy-url-button，原位独立触发） */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container > #zen-copy-url-button:is(:hover, :focus-within, [open], [open="true"]) {
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      fill var(--blended-addressbar-color-transition, 0ms linear),
+      stroke var(--blended-addressbar-color-transition, 0ms linear),
+      opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+
+  /* 区 C：地址栏右侧信息与操作组（文A #page-action-buttons、⚙ #zen-site-data-icon-button、110% 等） */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container:has(
+    :is(
+      #page-action-buttons,
+      #zen-site-data-icon-button,
+      #identity-icon-box,
+      #identity-permission-box,
+      #tracking-protection-icon-container,
+      #trust-icon-container,
+      #urlbar-zoom-button,
+      #urlbar-revert-button-container,
+      .urlbar-go-button
+    ):is(:hover, :focus-within, [open], [open="true"], [aria-expanded="true"]),
+    :is(
+      #page-action-buttons,
+      #zen-site-data-icon-button,
+      #identity-icon-box,
+      #identity-permission-box,
+      #tracking-protection-icon-container,
+      #trust-icon-container,
+      #urlbar-zoom-button,
+      #urlbar-revert-button-container,
+      .urlbar-go-button
+    ) :is([open], [open="true"], [aria-expanded="true"])
+  ) :is(
+    #page-action-buttons,
+    #zen-site-data-icon-button,
+    #identity-icon-box,
+    #identity-permission-box,
+    #tracking-protection-icon-container,
+    #trust-icon-container,
+    #urlbar-revert-button-container,
+    .urlbar-go-button
+  ) {
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      fill var(--blended-addressbar-color-transition, 0ms linear),
+      stroke var(--blended-addressbar-color-transition, 0ms linear),
+      opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container:has(
+    :is(
+      #page-action-buttons,
+      #zen-site-data-icon-button,
+      #identity-icon-box,
+      #identity-permission-box,
+      #tracking-protection-icon-container,
+      #trust-icon-container,
+      #urlbar-zoom-button,
+      #urlbar-revert-button-container,
+      .urlbar-go-button
+    ):is(:hover, :focus-within, [open], [open="true"], [aria-expanded="true"]),
+    :is(
+      #page-action-buttons,
+      #zen-site-data-icon-button,
+      #identity-icon-box,
+      #identity-permission-box,
+      #tracking-protection-icon-container,
+      #trust-icon-container,
+      #urlbar-zoom-button,
+      #urlbar-revert-button-container,
+      .urlbar-go-button
+    ) :is([open], [open="true"], [aria-expanded="true"])
+  ) #urlbar-zoom-button:not([hidden]) {
+    max-width: 6em !important;
+    padding-inline: 7px !important;
+    margin-inline: 6px !important;
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    pointer-events: auto !important;
+    transition:
+      opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      max-width 280ms var(--zw-toolbar-inhale-ease) 0ms,
+      padding-inline 280ms var(--zw-toolbar-inhale-ease) 0ms,
+      margin-inline 280ms var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+
+  /* 区 D：最右侧菜单与右置按钮组（... #PanelUI-button、溢出/扩展按钮及 #urlbar-container 之后的按钮） */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar:has(
+    > #nav-bar-customization-target > #urlbar-container ~ :not(toolbarspring, toolbarspacer, toolbarseparator, toolbartabstop, [id^="customizableui-special-"]):is(:hover, :focus-within, [open], [open="true"], [aria-expanded="true"]),
+    > #nav-bar-customization-target > #urlbar-container ~ :not(toolbarspring, toolbarspacer, toolbarseparator, toolbartabstop, [id^="customizableui-special-"]) :is([open], [open="true"], [aria-expanded="true"]),
+    > :is(#PanelUI-button, #nav-bar-overflow-button, #unified-extensions-button):is(:hover, :focus-within, [open], [open="true"], [aria-expanded="true"]),
+    > :is(#PanelUI-button, #nav-bar-overflow-button, #unified-extensions-button) :is([open], [open="true"], [aria-expanded="true"])
+  ) :is(
+    #nav-bar-customization-target > #urlbar-container ~ :not(toolbarspring, toolbarspacer, toolbarseparator, toolbartabstop, [id^="customizableui-special-"]),
+    #PanelUI-button,
+    #nav-bar-overflow-button,
+    #unified-extensions-button
+  ) {
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      fill var(--blended-addressbar-color-transition, 0ms linear),
+      stroke var(--blended-addressbar-color-transition, 0ms linear),
+      opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
+      scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+
+  /* ---------------------------------------------------------------------------
+     3. 状态豁免：网页加载停止 ×、活跃提示/权限图标、以及地址栏编辑/展开态直接可见
+     --------------------------------------------------------------------------- */
+
+  /* 加载中的停止叉号（#stop-button 激活时单独显现，不顺带点亮前进/后退） */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar-customization-target > #stop-reload-button:has(> #stop-button:not([hidden]):not([collapsed="true"]):not([disabled="true"])) {
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      fill var(--blended-addressbar-color-transition, 0ms linear),
+      stroke var(--blended-addressbar-color-transition, 0ms linear),
+      opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      scale 220ms var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+
+  /* 下载进度或完成/警告提示状态直接可见 */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar-customization-target > #downloads-button:is([attention], [progress]) {
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      fill var(--blended-addressbar-color-transition, 0ms linear),
+      stroke var(--blended-addressbar-color-transition, 0ms linear),
+      opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      scale 220ms var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+
+  /* 提示与权限占用状态：通知弹窗锚点(#notification-popup-box)始终在外；摄像头/麦克风共享与拦截提示在激活时显现 */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) #identity-box > #notification-popup-box:not([hidden]) {
+    opacity: 1 !important;
+    filter: none !important;
+    scale: 1 !important;
+  }
+
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) #identity-box > #identity-permission-box:is(
+    [hasSharing],
+    :has(.sharing-icon[sharing]),
+    :has(.blocked-permission-icon[showing])
+  ) {
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      fill var(--blended-addressbar-color-transition, 0ms linear),
+      stroke var(--blended-addressbar-color-transition, 0ms linear),
+      opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      scale 220ms var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+
+  /* 地址栏聚焦、编辑或展开面板时显示地址栏自身的操作图标 */
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]):is([focused], [focused="true"], [open], [breakout-extend], [breakout-extend="true"], :focus-within) .urlbar-input-container > :is(
+    #trust-icon-container,
+    #tracking-protection-icon-container,
+    #zen-site-data-icon-button,
+    #zen-copy-url-button,
+    #page-action-buttons,
+    #urlbar-revert-button-container,
+    .urlbar-go-button
+  ),
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]):is([focused], [focused="true"], [open], [breakout-extend], [breakout-extend="true"], :focus-within) #identity-box > :is(
+    #zen-site-data-icon-button,
+    #identity-icon-box,
+    #identity-permission-box
+  ) {
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    transition:
+      color var(--blended-addressbar-color-transition, 0ms linear),
+      fill var(--blended-addressbar-color-transition, 0ms linear),
+      stroke var(--blended-addressbar-color-transition, 0ms linear),
+      opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      scale 220ms var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]):is([focused], [focused="true"], [open], [breakout-extend], [breakout-extend="true"], :focus-within) .urlbar-input-container > #urlbar-zoom-button:not([hidden]) {
+    max-width: 6em !important;
+    padding-inline: 7px !important;
+    margin-inline: 6px !important;
+    opacity: 1 !important;
+    filter: blur(0px) !important;
+    scale: 1 !important;
+    pointer-events: auto !important;
+    transition:
+      opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      scale 220ms var(--zw-toolbar-inhale-ease) 0ms,
+      max-width 240ms var(--zw-toolbar-inhale-ease) 0ms,
+      padding-inline 240ms var(--zw-toolbar-inhale-ease) 0ms,
+      margin-inline 240ms var(--zw-toolbar-inhale-ease) 0ms !important;
+  }
+}
+
+/* 保持单层 @media：系统开启「减弱动态效果」时去掉模糊与缩放，仅保留柔和透明度过渡 */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar-customization-target > :not(#urlbar-container, .titlebar-buttonbox-container, toolbarspring, toolbarspacer, toolbarseparator, toolbartabstop, [id^="customizableui-special-"]),
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar > :is(#PanelUI-button, #nav-bar-overflow-button, #unified-extensions-button),
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container > :is(
+    #trust-icon-container,
+    #tracking-protection-icon-container,
+    #zen-site-data-icon-button,
+    #zen-copy-url-button,
+    #page-action-buttons,
+    #urlbar-zoom-button,
+    #urlbar-revert-button-container,
+    .urlbar-go-button
+  ),
+  :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) #identity-box > :is(
+    #zen-site-data-icon-button,
+    #identity-icon-box,
+    #identity-permission-box
+  ) {
+    filter: none !important;
+    scale: 1 !important;
+  }
+}

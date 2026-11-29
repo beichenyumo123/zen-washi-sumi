@@ -830,6 +830,12 @@
     "defaultValue": true
   },
   {
+    "type": "checkbox",
+    "property": "zenwashi.urlbar.hover-controls",
+    "label": "Hover-only top bar buttons 顶栏按钮平时隐藏、悬浮对应区域才显现（保留红绿灯、加载停止叉号及提示图标）",
+    "defaultValue": true
+  },
+  {
     "type": "dropdown",
     "property": "zenwashi.toast.radius",
     "processAs": "var",
