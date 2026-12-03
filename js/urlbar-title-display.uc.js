@@ -48,11 +48,16 @@
 
   let pointerInside = false;
   let urlRevealed = false;
+  let enabledCached = true;
+  let hoverDelayMs = DEFAULT_HOVER_DELAY_MS;
+  let leaveDelayMs = DEFAULT_LEAVE_DELAY_MS;
   let hoverTimer = 0;
   let leaveTimer = 0;
   let metricsRafId = 0;
+  let pendingFontSync = false;
   let syncMicrotaskPending = false;
   let lastTitle = "";
+  let lastGeoKey = "";
 
   let barObserver = null;
   let rootObserver = null;
@@ -63,34 +68,40 @@
     return Number.isFinite(value) ? Math.max(0, Math.min(5000, value)) : fallback;
   }
 
-  function isEnabled() {
+  function refreshPrefsCache() {
     try {
-      return Services.prefs.getBoolPref(PREF_ENABLED, true);
+      enabledCached = Services.prefs.getBoolPref(PREF_ENABLED, true);
     } catch {
-      return true;
+      enabledCached = true;
     }
-  }
-
-  function getHoverDelay() {
     try {
-      return clampDelay(
+      hoverDelayMs = clampDelay(
         Services.prefs.getIntPref(PREF_HOVER_DELAY, DEFAULT_HOVER_DELAY_MS),
         DEFAULT_HOVER_DELAY_MS
       );
     } catch {
-      return DEFAULT_HOVER_DELAY_MS;
+      hoverDelayMs = DEFAULT_HOVER_DELAY_MS;
     }
-  }
-
-  function getLeaveDelay() {
     try {
-      return clampDelay(
+      leaveDelayMs = clampDelay(
         Services.prefs.getIntPref(PREF_LEAVE_DELAY, DEFAULT_LEAVE_DELAY_MS),
         DEFAULT_LEAVE_DELAY_MS
       );
     } catch {
-      return DEFAULT_LEAVE_DELAY_MS;
+      leaveDelayMs = DEFAULT_LEAVE_DELAY_MS;
     }
+  }
+
+  function isEnabled() {
+    return enabledCached;
+  }
+
+  function getHoverDelay() {
+    return hoverDelayMs;
+  }
+
+  function getLeaveDelay() {
+    return leaveDelayMs;
   }
 
   function clearHoverTimer() {
@@ -193,8 +204,7 @@
     return wrapper;
   }
 
-  function syncMetricsNow() {
-    metricsRafId = 0;
+  function syncFontMetrics() {
     if (!inputBox || !inputEl || !inputBox.isConnected || !inputEl.isConnected) {
       return;
     }
@@ -204,41 +214,70 @@
     setCssVarIfChanged(boxStyle, "--zw-urlbar-font-size", cs.fontSize);
     setCssVarIfChanged(boxStyle, "--zw-urlbar-font-weight", cs.fontWeight);
     setCssVarIfChanged(boxStyle, "--zw-urlbar-letter-spacing", cs.letterSpacing);
+  }
 
-    if (!isBarInteractive()) {
+  function syncMetricsNow() {
+    metricsRafId = 0;
+    const includeFonts = pendingFontSync;
+    pendingFontSync = false;
+    if (!inputBox || !inputEl || !inputBox.isConnected || !inputEl.isConnected) {
+      return;
+    }
+
+    const interactive = isBarInteractive();
+    const navTarget = !interactive ? getTopNavbarTarget() : null;
+    const navRect = navTarget ? navTarget.getBoundingClientRect() : null;
+    const boxRect = !interactive && navTarget ? inputBox.getBoundingClientRect() : null;
+
+    if (includeFonts) {
+      syncFontMetrics();
+    }
+
+    if (!interactive) {
+      const geoKey = navRect && boxRect
+        ? `${navRect.left.toFixed(1)}|${navRect.width.toFixed(1)}|${boxRect.left.toFixed(1)}|${boxRect.width.toFixed(1)}`
+        : "none";
+      if (geoKey === lastGeoKey) {
+        return;
+      }
+      lastGeoKey = geoKey;
+
       let anchor = "";
       let centerWidth = "";
-      const navTarget = getTopNavbarTarget();
-      if (navTarget) {
-        const navRect = navTarget.getBoundingClientRect();
-        const boxRect = inputBox.getBoundingClientRect();
-        if (navRect.width > 0 && boxRect.width > 0) {
-          const navMid = navRect.left + navRect.width / 2;
-          const boxMid = boxRect.left + boxRect.width / 2;
-          const delta = navMid - boxMid;
-          const minUsable = Math.min(boxRect.width, 180);
-          if (delta < -0.5) {
-            anchor = "left";
-            centerWidth = `${Math.max(minUsable, 2 * (navMid - boxRect.left)).toFixed(2)}px`;
-          } else if (delta > 0.5) {
-            anchor = "right";
-            centerWidth = `${Math.max(minUsable, 2 * (boxRect.right - navMid)).toFixed(2)}px`;
-          }
+      if (navRect && boxRect && navRect.width > 0 && boxRect.width > 0) {
+        const navMid = navRect.left + navRect.width / 2;
+        const boxMid = boxRect.left + boxRect.width / 2;
+        const delta = navMid - boxMid;
+        const minUsable = Math.min(boxRect.width, 180);
+        if (delta < -0.5) {
+          anchor = "left";
+          centerWidth = `${Math.max(minUsable, 2 * (navMid - boxRect.left)).toFixed(2)}px`;
+        } else if (delta > 0.5) {
+          anchor = "right";
+          centerWidth = `${Math.max(minUsable, 2 * (boxRect.right - navMid)).toFixed(2)}px`;
         }
       }
+      const boxStyle = inputBox.style;
       if (anchor) {
         if (bar.getAttribute(ATTR_ANCHOR) !== anchor) {
           bar.setAttribute(ATTR_ANCHOR, anchor);
         }
         setCssVarIfChanged(boxStyle, "--zw-urlbar-center-width", centerWidth);
       } else {
-        bar.removeAttribute(ATTR_ANCHOR);
-        boxStyle.removeProperty("--zw-urlbar-center-width");
+        if (bar.hasAttribute(ATTR_ANCHOR)) {
+          bar.removeAttribute(ATTR_ANCHOR);
+        }
+        if (boxStyle.getPropertyValue("--zw-urlbar-center-width")) {
+          boxStyle.removeProperty("--zw-urlbar-center-width");
+        }
       }
     }
   }
 
-  function scheduleMetricsSync() {
+  function scheduleMetricsSync(includeFonts = false) {
+    if (includeFonts === true) {
+      pendingFontSync = true;
+    }
     if (metricsRafId) {
       return;
     }
@@ -262,7 +301,7 @@
       } else {
         textEl = overlayEl.querySelector(`.${TEXT_CLASS}`) || overlayEl;
       }
-      scheduleMetricsSync();
+      scheduleMetricsSync(true);
     }
     return Boolean(overlayEl && textEl);
   }
@@ -421,8 +460,6 @@
       urlRevealed = false;
     }
     renderState();
-    scheduleSync();
-    scheduleMetricsSync();
   }
 
   function onTabAttrModified(event) {
@@ -441,6 +478,7 @@
       if (!installed) {
         return;
       }
+      refreshPrefsCache();
       if (data === PREF_ENABLED) {
         if (!isEnabled()) {
           clearTimers();
@@ -448,7 +486,7 @@
         }
         renderState();
       } else if (data?.startsWith("zenwashi.font.")) {
-        scheduleMetricsSync();
+        scheduleMetricsSync(true);
       }
     },
   };
@@ -469,6 +507,7 @@
     inputBox = foundBox;
     inputEl = foundInput;
     installed = true;
+    refreshPrefsCache();
 
     ensureOverlay();
     pointerInside = inputBox.matches(":hover");
@@ -482,10 +521,7 @@
     tabContainer.addEventListener("TabSelect", onTabSelect);
     tabContainer.addEventListener("TabAttrModified", onTabAttrModified);
 
-    barObserver = new win.MutationObserver(() => {
-      renderState();
-      scheduleSync();
-    });
+    barObserver = new win.MutationObserver(scheduleSync);
     barObserver.observe(bar, {
       attributes: true,
       attributeFilter: [
@@ -499,7 +535,7 @@
 
     rootObserver = new win.MutationObserver(() => {
       renderState();
-      scheduleMetricsSync();
+      scheduleMetricsSync(true);
     });
     rootObserver.observe(root, {
       attributes: true,
@@ -512,22 +548,17 @@
       ],
     });
 
-    win.addEventListener("resize", scheduleMetricsSync);
-
     if (typeof win.ResizeObserver === "function") {
       boxResizeObserver = new win.ResizeObserver(() => {
-        if (metricsRafId) {
-          win.cancelAnimationFrame(metricsRafId);
-          metricsRafId = 0;
-        }
-        syncMetricsNow();
+        scheduleMetricsSync(false);
       });
       boxResizeObserver.observe(inputBox);
-      boxResizeObserver.observe(inputEl);
       const navWrapper = doc.getElementById("zen-appcontent-navbar-wrapper");
       if (navWrapper) {
         boxResizeObserver.observe(navWrapper);
       }
+    } else {
+      win.addEventListener("resize", scheduleMetricsSync);
     }
 
     progressListener = {
@@ -547,7 +578,7 @@
     } catch {}
 
     renderState();
-    scheduleMetricsSync();
+    scheduleMetricsSync(true);
     return true;
   }
 

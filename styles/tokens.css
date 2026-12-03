@@ -174,34 +174,73 @@
 }
 
 /* 内陷凹槽档位：外框退去外部漫射投影，保留克制的凹槽切边与底沿受光亮边（Bevel Catchlight）；
-   内陷深影则由 --zenwashi-content-inset-shadow 交给前景遮罩层压在 <browser> 之上绘制，
-   按物理顶光分层：四周接触缝 + 顶边主投影 + 左右对称侧壁遮蔽影（AO）+ 底边轻接触暗角。 */
+   内陷深影拆分为独立双通道：
+   - --zenwashi-inset-top  ：仅跟随顶栏实际明暗（adaptive/adaptive-soft 下 data-blended-mode="dark" 或单栏深顶），
+                             白顶栏永远保持温润淡影，不被黑主体连带压脏；
+   - --zenwashi-inset-sides：仅跟随页面主体明暗（data-blended-body-mode="dark"），
+                             深色主体克制加深至柔和档位，并与浅色桌面外缘的“上暗下亮”斜坡切口协同呈现凹槽深度。 */
 @media (-moz-pref("zenwashi.content.shadow", "recessed")) {
   :root {
     --zenwashi-paper-shadow:
       0 0 0 0.75px rgba(24, 28, 34, 0.11),
       0 1px 0 rgba(255, 255, 255, 0.65),
       0 2px 4px rgba(255, 255, 255, 0.28);
-    --zenwashi-content-inset-shadow:
-      inset 0 0 0 0.75px rgba(20, 24, 30, 0.09),
+    --zenwashi-inset-top:
       inset 0 2px 4px rgba(20, 24, 30, 0.16),
-      inset 0 6px 14px -3px rgba(20, 24, 30, 0.18),
+      inset 0 6px 14px -3px rgba(20, 24, 30, 0.18);
+    --zenwashi-inset-sides:
+      inset 0 0 0 0.75px rgba(20, 24, 30, 0.09),
       inset 3px 0 8px -2px rgba(20, 24, 30, 0.13),
       inset -3px 0 8px -2px rgba(20, 24, 30, 0.13),
       inset 0 -2px 6px -2px rgba(20, 24, 30, 0.09);
+    --zenwashi-content-inset-shadow:
+      var(--zenwashi-inset-top),
+      var(--zenwashi-inset-sides);
+  }
+
+  :root[zen-single-toolbar="true"][data-blended-mode="dark"] {
+    --zenwashi-inset-top:
+      inset 0 2.5px 5px rgba(0, 0, 0, 0.44),
+      inset 0 7px 16px -3px rgba(0, 0, 0, 0.42);
+  }
+
+  :root[data-blended-body-mode="dark"] {
+    --zenwashi-paper-shadow:
+      0 -1px 2px rgba(20, 26, 34, 0.14),
+      0 0 0 1px rgba(20, 26, 34, 0.18),
+      0 1.5px 0 rgba(255, 255, 255, 0.82),
+      0 3px 6px rgba(255, 255, 255, 0.38);
+    --zenwashi-inset-sides:
+      inset 0 0 0 0.85px rgba(0, 0, 0, 0.26),
+      inset 4px 0 10px -2px rgba(0, 0, 0, 0.36),
+      inset -4px 0 10px -2px rgba(0, 0, 0, 0.36),
+      inset 0 -2.5px 8px -2px rgba(0, 0, 0, 0.26);
+  }
+}
+
+@media (-moz-pref("zenwashi.content.shadow", "recessed")) and (-moz-pref("zenwashi.urlbar.header-color", "adaptive")),
+       (-moz-pref("zenwashi.content.shadow", "recessed")) and (-moz-pref("zenwashi.urlbar.header-color", "adaptive-soft")) {
+  :root[data-blended-mode="dark"] {
+    --zenwashi-inset-top:
+      inset 0 2.5px 5px rgba(0, 0, 0, 0.44),
+      inset 0 7px 16px -3px rgba(0, 0, 0, 0.42);
   }
 }
 
 @media (-moz-pref("zenwashi.content.shadow", "recessed")) and (prefers-color-scheme: dark) {
-  :root {
+  :root,
+  :root[zen-single-toolbar="true"][data-blended-mode="dark"],
+  :root[data-blended-mode="dark"],
+  :root[data-blended-body-mode="dark"] {
     --zenwashi-paper-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.45),
       0 1px 0 rgba(255, 255, 255, 0.08),
       0 2px 4px rgba(255, 255, 255, 0.04);
-    --zenwashi-content-inset-shadow:
-      inset 0 0 0 1px rgba(0, 0, 0, 0.34),
+    --zenwashi-inset-top:
       inset 0 2px 4px rgba(0, 0, 0, 0.50),
-      inset 0 7px 16px -3px rgba(0, 0, 0, 0.50),
+      inset 0 7px 16px -3px rgba(0, 0, 0, 0.50);
+    --zenwashi-inset-sides:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.34),
       inset 4px 0 10px -2px rgba(0, 0, 0, 0.38),
       inset -4px 0 10px -2px rgba(0, 0, 0, 0.38),
       inset 0 -2px 8px -2px rgba(0, 0, 0, 0.26);
@@ -214,26 +253,62 @@
       0 0 0 0.75px rgba(20, 24, 30, 0.15),
       0 1px 0 rgba(255, 255, 255, 0.72),
       0 2px 5px rgba(255, 255, 255, 0.32);
-    --zenwashi-content-inset-shadow:
-      inset 0 0 0 0.75px rgba(20, 24, 30, 0.13),
+    --zenwashi-inset-top:
       inset 0 2.5px 5px rgba(20, 24, 30, 0.22),
-      inset 0 9px 22px -3px rgba(20, 24, 30, 0.26),
+      inset 0 9px 22px -3px rgba(20, 24, 30, 0.26);
+    --zenwashi-inset-sides:
+      inset 0 0 0 0.75px rgba(20, 24, 30, 0.13),
       inset 5px 0 12px -2px rgba(20, 24, 30, 0.19),
       inset -5px 0 12px -2px rgba(20, 24, 30, 0.19),
       inset 0 -3px 9px -2px rgba(20, 24, 30, 0.14);
+    --zenwashi-content-inset-shadow:
+      var(--zenwashi-inset-top),
+      var(--zenwashi-inset-sides);
+  }
+
+  :root[zen-single-toolbar="true"][data-blended-mode="dark"] {
+    --zenwashi-inset-top:
+      inset 0 3px 6px rgba(0, 0, 0, 0.54),
+      inset 0 10px 24px -3px rgba(0, 0, 0, 0.52);
+  }
+
+  :root[data-blended-body-mode="dark"] {
+    --zenwashi-paper-shadow:
+      0 -1.5px 3px rgba(20, 26, 34, 0.18),
+      0 0 0 1px rgba(20, 26, 34, 0.22),
+      0 1.5px 0 rgba(255, 255, 255, 0.88),
+      0 3.5px 7px rgba(255, 255, 255, 0.42);
+    --zenwashi-inset-sides:
+      inset 0 0 0 0.9px rgba(0, 0, 0, 0.34),
+      inset 5px 0 12px -2px rgba(0, 0, 0, 0.44),
+      inset -5px 0 12px -2px rgba(0, 0, 0, 0.44),
+      inset 0 -3px 9px -2px rgba(0, 0, 0, 0.34);
+  }
+}
+
+@media (-moz-pref("zenwashi.content.shadow", "recessed-deep")) and (-moz-pref("zenwashi.urlbar.header-color", "adaptive")),
+       (-moz-pref("zenwashi.content.shadow", "recessed-deep")) and (-moz-pref("zenwashi.urlbar.header-color", "adaptive-soft")) {
+  :root[data-blended-mode="dark"] {
+    --zenwashi-inset-top:
+      inset 0 3px 6px rgba(0, 0, 0, 0.54),
+      inset 0 10px 24px -3px rgba(0, 0, 0, 0.52);
   }
 }
 
 @media (-moz-pref("zenwashi.content.shadow", "recessed-deep")) and (prefers-color-scheme: dark) {
-  :root {
+  :root,
+  :root[zen-single-toolbar="true"][data-blended-mode="dark"],
+  :root[data-blended-mode="dark"],
+  :root[data-blended-body-mode="dark"] {
     --zenwashi-paper-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.58),
       0 1px 0 rgba(255, 255, 255, 0.10),
       0 2px 5px rgba(255, 255, 255, 0.05);
-    --zenwashi-content-inset-shadow:
-      inset 0 0 0 1px rgba(0, 0, 0, 0.44),
+    --zenwashi-inset-top:
       inset 0 3px 6px rgba(0, 0, 0, 0.66),
-      inset 0 11px 26px -3px rgba(0, 0, 0, 0.68),
+      inset 0 11px 26px -3px rgba(0, 0, 0, 0.68);
+    --zenwashi-inset-sides:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.44),
       inset 6px 0 14px -2px rgba(0, 0, 0, 0.50),
       inset -6px 0 14px -2px rgba(0, 0, 0, 0.50),
       inset 0 -3px 10px -2px rgba(0, 0, 0, 0.36);

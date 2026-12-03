@@ -27,13 +27,30 @@
     scale: 1 !important;
     transform: none !important;
     filter: none !important;
-    opacity: 1 !important;
     --zenwashi-veil-filter: none !important;
     --zenwashi-veil-overscan: translateZ(0) !important;
   }
 
+  #tabbrowser-tabpanels > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    opacity: 1 !important;
+    --zw-panel-tl: 0px !important;
+    --zw-panel-tr: 0px !important;
+  }
+
   #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) browser {
     transition: none !important;
+  }
+
+  /* 融合一体框退景缩放 & 地址栏候选项阶梯入场动画（特异性高于 blended-island.css） */
+  :root#main-window #browser #zen-appcontent-wrapper {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  :root[zenwashi-urlbar-opening="true"] #urlbar-results .urlbarView-row {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -61,10 +78,21 @@
 #zenwashi-tab-ink {
   position: absolute;
   top: 0;
+  left: 0;
   width: 4px;
-  border-radius: 999px;
-  background: var(--zenwashi-accent);
+  height: 0;
+  background: transparent;
   opacity: 0;
+  pointer-events: none;
+}
+
+.zenwashi-tab-ink-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  background: var(--zenwashi-accent);
+  pointer-events: none;
 }
 
 /* 系统「减弱动态效果」时连节点都不显示；脚本侧也有同样的判断。 */

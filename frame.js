@@ -12,14 +12,16 @@
     }
 
     const MESSAGE_NAME = 'blended-addressbar:persistent-theme';
+    const SAMPLE_REQUEST_MESSAGE = 'blended-addressbar:sample-request';
     const PIXEL_SAMPLE_WIDTH = 256;
     const PIXEL_SAMPLE_HEIGHT = 8;
-    const MIN_PAINT_SAMPLE_INTERVAL_MS = 32;
+    const MIN_PAINT_SAMPLE_INTERVAL_MS = 250;
     const POST_LOAD_PAINT_SAMPLE_WINDOW_MS = 3000;
     const { getDominantSampleColor } = BlendedAddressbarModule;
     const SAMPLE_TOP_Y = 3;
     let lastKey = '';
     let debounceTimer = 0;
+    let postLoadRetryTimer = 0;
     let forceNextSample = false;
     let lastRescheduleAt = 0;
     let lastPaintSampleAt = 0;
@@ -111,8 +113,9 @@
 
         const sampleWidth = Math.min(width, PIXEL_SAMPLE_WIDTH);
         const sampleHeight = Math.min(height, PIXEL_SAMPLE_HEIGHT);
-        pixelCanvas.width = sampleWidth;
-        pixelCanvas.height = sampleHeight;
+        if (pixelCanvas.width !== sampleWidth) pixelCanvas.width = sampleWidth;
+        if (pixelCanvas.height !== sampleHeight) pixelCanvas.height = sampleHeight;
+        pixelCtx.clearRect(0, 0, sampleWidth, sampleHeight);
         pixelCtx.save();
         try {
           pixelCtx.scale(sampleWidth / width, 1);
@@ -159,8 +162,6 @@
       const root = doc?.documentElement || null;
       if (!doc || !view || !root) return { bg: null, fg: null, source: 'unavailable' };
 
-      const bodyStyle = body ? view.getComputedStyle(body) : null;
-      const rootStyle = view.getComputedStyle(root);
       let bg = readTopEdgePixel();
       let source = bg ? 'pixel-top-edge' : '';
 
@@ -169,14 +170,20 @@
         source = bg ? 'theme-color' : source;
       }
 
-      if (!bg && bodyStyle && !isBlankBackground(bodyStyle.backgroundColor)) {
-        bg = bodyStyle.backgroundColor;
-        source = 'body';
+      if (!bg && body) {
+        const bodyStyle = view.getComputedStyle(body);
+        if (!isBlankBackground(bodyStyle.backgroundColor)) {
+          bg = bodyStyle.backgroundColor;
+          source = 'body';
+        }
       }
 
-      if (!bg && rootStyle && !isBlankBackground(rootStyle.backgroundColor)) {
-        bg = rootStyle.backgroundColor;
-        source = 'html';
+      if (!bg) {
+        const rootStyle = view.getComputedStyle(root);
+        if (!isBlankBackground(rootStyle.backgroundColor)) {
+          bg = rootStyle.backgroundColor;
+          source = 'html';
+        }
       }
 
       if (!bg) {
@@ -190,6 +197,7 @@
     }
 
     function sample(force = false) {
+      if (content.document?.hidden) return;
       const theme = readTheme();
       const href = content.location?.href || '';
       const key = `${href}|${theme.bg || ''}|${theme.fg || ''}|${theme.source || ''}`;
@@ -206,6 +214,7 @@
     content.__blended_addressbar_sample = sample;
 
     function debouncedSample(force = false) {
+      if (content.document?.hidden) return;
       if (content.document.readyState === 'loading') {
         sampleAfterPaint();
         return;
@@ -217,7 +226,7 @@
         const force = forceNextSample;
         forceNextSample = false;
         sample(force);
-      }, 250);
+      }, 400);
     }
 
     function startObserving() {
@@ -247,11 +256,28 @@
       content.__blended_addressbar_observer = observer;
 
       if (doc.head) {
-        const headObserver = new content.MutationObserver(debouncedSample);
+        const isThemeHeadNode = (node) => {
+          if (!node || node.nodeType !== 1) return false;
+          const tag = node.localName;
+          if (tag === 'style') return true;
+          if (tag === 'meta') return String(node.getAttribute('name') || '').toLowerCase() === 'theme-color';
+          if (tag === 'link') return String(node.getAttribute('rel') || '').toLowerCase().includes('stylesheet');
+          return false;
+        };
+        const headObserver = new content.MutationObserver((records) => {
+          for (const rec of records) {
+            if (rec.type === 'childList') {
+              for (const n of rec.addedNodes) { if (isThemeHeadNode(n)) { debouncedSample(); return; } }
+              for (const n of rec.removedNodes) { if (isThemeHeadNode(n)) { debouncedSample(); return; } }
+            } else if (isThemeHeadNode(rec.target)) {
+              debouncedSample();
+              return;
+            }
+          }
+        });
         headObserver.observe(doc.head, {
           attributes: true,
           attributeFilter: ['href', 'content', 'media', 'disabled'],
-          characterData: true,
           childList: true,
           subtree: true
         });
@@ -281,6 +307,7 @@
     }
 
     function onPaint() {
+      if (content.document?.hidden) return;
       const now = Date.now();
       if (content.document.readyState === 'complete' && now >= postLoadPaintSampleUntil) return;
       if (now - lastPaintSampleAt < MIN_PAINT_SAMPLE_INTERVAL_MS) return;
@@ -289,13 +316,18 @@
     }
 
     function rescheduleLoad() {
+      if (content.document?.hidden) return;
       const now = Date.now();
       if (now - lastRescheduleAt < 500) return;
 
       lastRescheduleAt = now;
       postLoadPaintSampleUntil = now + POST_LOAD_PAINT_SAMPLE_WINDOW_MS;
       sampleAfterPaint();
-      content.setTimeout(() => sample(true), 2000);
+      if (postLoadRetryTimer) content.clearTimeout(postLoadRetryTimer);
+      postLoadRetryTimer = content.setTimeout(() => {
+        postLoadRetryTimer = 0;
+        sample(true);
+      }, 2000);
     }
 
     if (content.document.readyState === 'loading') {
@@ -310,6 +342,14 @@
     // message so chrome can also refresh its pixel fallback when needed.
     content.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => debouncedSample(true));
     startObserving();
+    try {
+      addMessageListener(SAMPLE_REQUEST_MESSAGE, message => {
+        sample(message?.data?.force !== false);
+      });
+    } catch {}
+    content.document?.addEventListener('visibilitychange', () => {
+      if (!content.document.hidden) debouncedSample(false);
+    }, { capture: true });
     content.addEventListener('MozAfterPaint', onPaint, { capture: true });
     content.addEventListener('load', rescheduleLoad, { capture: true });
     content.addEventListener('pageshow', rescheduleLoad, { capture: true });

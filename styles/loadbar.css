@@ -36,19 +36,19 @@
     --blended-addressbar-loadbar-progress: 85%;
   }
 
-  :root:has(.tabbrowser-tab[selected][busy]) {
+  :root:has(#navigator-toolbox .tabbrowser-tab[selected][busy]) {
     --blended-addressbar-loadbar-progress: 15%;
   }
 
-  :root:has(.tabbrowser-tab[selected][busy][pendingicon]) {
+  :root:has(#navigator-toolbox .tabbrowser-tab[selected][busy][pendingicon]) {
     --blended-addressbar-loadbar-progress: 45%;
   }
 
-  :root:has(.tabbrowser-tab[selected][busy][pendingicon][progress]) {
+  :root:has(#navigator-toolbox .tabbrowser-tab[selected][busy][pendingicon][progress]) {
     --blended-addressbar-loadbar-progress: 85%;
   }
 
-  :root:has(.tabbrowser-tab[selected][busy][progress]) {
+  :root:has(#navigator-toolbox .tabbrowser-tab[selected][busy][progress]) {
     --blended-addressbar-loadbar-progress: 95%;
   }
 
@@ -65,22 +65,24 @@
       contain: content !important;
       transition:
         opacity 0.2s ease-in-out,
-        width 0.7s ease-in-out,
         transform 0.25s ease-in-out,
         background-color 0.2s ease-in-out !important;
 
       &::before {
         content: "" !important;
         position: absolute !important;
-        inset: 0 auto 0 0 !important;
+        inset: 0 !important;
         display: block !important;
-        width: var(--blended-addressbar-loadbar-progress) !important;
+        width: 100% !important;
         height: 100% !important;
         background: var(--blended-addressbar-dynamic-loadbar-color) !important;
-        border-radius: 0 var(--blended-addressbar-loadbar-right-radius, 0px) var(--blended-addressbar-loadbar-right-radius, 0px) 0 !important;
+        clip-path: inset(
+          0 calc(100% - var(--blended-addressbar-loadbar-progress, 0%)) 0 0
+          round 0 var(--blended-addressbar-loadbar-right-radius, 0px) var(--blended-addressbar-loadbar-right-radius, 0px) 0
+        ) !important;
         opacity: 1 !important;
         animation: none !important;
-        transition: width 0.7s ease-in-out !important;
+        transition: clip-path 0.7s var(--zenwashi-ease, ease-in-out) !important;
       }
 
       &[long-load="false"],
@@ -95,7 +97,7 @@
       }
     }
 
-    &:not(:has(.tabbrowser-tab[selected][busy])) #zen-loading-progress-bar {
+    &:not(:has(#navigator-toolbox .tabbrowser-tab[selected][busy])) #zen-loading-progress-bar {
       opacity: 0 !important;
     }
 
@@ -122,7 +124,7 @@
       transform: none !important;
     }
 
-    &:not(:has(.tabbrowser-tab[selected][busy])) #zen-loading-progress-bar {
+    &:not(:has(#navigator-toolbox .tabbrowser-tab[selected][busy])) #zen-loading-progress-bar {
       transform: none !important;
     }
   }
@@ -145,13 +147,17 @@
       position: absolute !important;
       left: 0 !important;
       right: auto !important;
-      width: var(--blended-addressbar-loadbar-progress) !important;
+      width: 100% !important;
       max-width: 100% !important;
       pointer-events: none !important;
       transform: none !important;
+      clip-path: inset(
+        0 calc(100% - var(--blended-addressbar-loadbar-progress, 0%)) 0 0
+        round 0 var(--blended-addressbar-loadbar-right-radius, 0px) var(--blended-addressbar-loadbar-right-radius, 0px) 0
+      ) !important;
       transition:
         opacity 0.2s ease-in-out,
-        width 0.7s ease-in-out,
+        clip-path 0.7s var(--zenwashi-ease, ease-in-out),
         background-color 0.2s ease-in-out !important;
     }
 
@@ -161,7 +167,6 @@
       height: var(--blended-addressbar-loadbar-height, 2px) !important;
       background: var(--blended-addressbar-dynamic-loadbar-color) !important;
       opacity: var(--blended-addressbar-loadbar-opacity, 1) !important;
-      border-radius: 0 var(--blended-addressbar-loadbar-right-radius, 0px) var(--blended-addressbar-loadbar-right-radius, 0px) 0 !important;
       z-index: 2 !important;
     }
 
@@ -170,6 +175,7 @@
       top: calc(var(--blended-addressbar-loadbar-edge-top-offset, 0px) + var(--blended-addressbar-loadbar-height, 2px)) !important;
       height: 24px !important;
       opacity: 1 !important;
+      clip-path: inset(0 calc(100% - var(--blended-addressbar-loadbar-progress, 0%)) 0 0) !important;
       background:
         linear-gradient(
           to bottom,
@@ -181,11 +187,11 @@
       z-index: 1 !important;
     }
 
-    &:not(:has(.tabbrowser-tab[selected][busy])) #zen-appcontent-navbar-wrapper::before,
-    &:not(:has(.tabbrowser-tab[selected][busy])) #zen-appcontent-navbar-wrapper::after,
-    &[zen-single-toolbar="true"]:not(:has(.tabbrowser-tab[selected][busy])) #zen-tabbox-wrapper::before,
-    &[zen-single-toolbar="true"]:not(:has(.tabbrowser-tab[selected][busy])) #zen-tabbox-wrapper::after {
-      width: 0 !important;
+    &:not(:has(#navigator-toolbox .tabbrowser-tab[selected][busy])) #zen-appcontent-navbar-wrapper::before,
+    &:not(:has(#navigator-toolbox .tabbrowser-tab[selected][busy])) #zen-appcontent-navbar-wrapper::after,
+    &[zen-single-toolbar="true"]:not(:has(#navigator-toolbox .tabbrowser-tab[selected][busy])) #zen-tabbox-wrapper::before,
+    &[zen-single-toolbar="true"]:not(:has(#navigator-toolbox .tabbrowser-tab[selected][busy])) #zen-tabbox-wrapper::after {
+      clip-path: inset(0 100% 0 0) !important;
       opacity: 0 !important;
     }
 
@@ -236,32 +242,37 @@
         position: absolute !important;
         left: 0 !important;
         bottom: 0 !important;
-        width: var(--blended-addressbar-loadbar-progress, 0%) !important;
-        max-width: 100% !important;
         pointer-events: none !important;
-        opacity: 0 !important;
-        transition: width 0.3s ease-out, opacity 0.2s ease-out !important;
+        opacity: 0;
       }
 
       &::before {
         top: 0 !important;
-        /* Leave a full glow radius beyond the leading edge, not a hard crop. */
-        left: -150px !important;
-        width: calc(var(--blended-addressbar-loadbar-progress, 0%) + 300px) !important;
+        left: var(--blended-addressbar-loadbar-progress, 0%) !important;
+        width: 300px !important;
         max-width: none !important;
+        transform: translateX(-150px) !important;
+        opacity: 0 !important;
+        transition: left 0.3s ease-out, opacity 0.2s ease-out !important;
         background:
-          radial-gradient(ellipse 14px 7px at calc(100% - 150px) 100%,
+          radial-gradient(ellipse 14px 7px at 150px 100%,
             color-mix(in srgb, color-mix(in srgb, var(--blended-addressbar-glow-color) 25%, white)
               var(--blended-addressbar-loadbar-glow-strong-mix, 34%), transparent), transparent),
-          radial-gradient(ellipse 150px 32px at calc(100% - 150px) 100%,
+          radial-gradient(ellipse 150px 32px at 150px 100%,
           color-mix(in srgb, var(--blended-addressbar-glow-color) var(--blended-addressbar-loadbar-glow-strong-mix, 34%), transparent),
           color-mix(in srgb, var(--blended-addressbar-glow-color) var(--blended-addressbar-loadbar-glow-medium-mix, 18%), transparent) 45%,
           transparent 100%) !important;
       }
 
       &::after {
+        width: 100% !important;
+        max-width: 100% !important;
         height: var(--blended-addressbar-loadbar-height, 2px) !important;
-        border-radius: 0 var(--blended-addressbar-loadbar-right-radius, 0px) var(--blended-addressbar-loadbar-right-radius, 0px) 0 !important;
+        clip-path: inset(
+          0 calc(100% - var(--blended-addressbar-loadbar-progress, 0%)) 0 0
+          round 0 var(--blended-addressbar-loadbar-right-radius, 0px) var(--blended-addressbar-loadbar-right-radius, 0px) 0
+        ) !important;
+        transition: clip-path 0.3s ease-out, opacity 0.2s ease-out !important;
         background: linear-gradient(to right,
           color-mix(in srgb, var(--blended-addressbar-glow-color) 55%, transparent),
           var(--blended-addressbar-glow-color) 85%,
@@ -288,11 +299,7 @@
 
     #urlbar[data-blended-loading]:not([zen-floating-urlbar="true"]):not([breakout-extend]) > .urlbar-background::after,
     .blended-addressbar-pane-field[data-blended-loading]::after {
-      opacity: var(--blended-addressbar-loadbar-opacity, 1) !important;
-    }
-
-    #urlbar[data-blended-loading]:not([zen-floating-urlbar="true"]):not([breakout-extend]) > .urlbar-background::after,
-    .blended-addressbar-pane-field[data-blended-loading]::after {
+      opacity: var(--blended-addressbar-loadbar-opacity, 1);
       animation: blended-addressbar-line-breathe 1.8s ease-in-out infinite alternate;
     }
 
@@ -311,8 +318,8 @@
   }
 
   @keyframes blended-addressbar-line-breathe {
-    from { filter: brightness(1); }
-    to { filter: brightness(1.16); }
+    from { opacity: var(--blended-addressbar-loadbar-opacity, 1); }
+    to { opacity: calc(var(--blended-addressbar-loadbar-opacity, 1) * 0.72); }
   }
 
   @keyframes blended-addressbar-iridescent {
@@ -321,6 +328,15 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    :root[data-blended-addressbar-loadbar-mode="progress"] #zen-loading-progress-bar,
+    :root[data-blended-addressbar-loadbar-mode="progress"] #zen-loading-progress-bar::before,
+    :root[data-blended-addressbar-loadbar-mode="edge"] #zen-appcontent-navbar-wrapper::before,
+    :root[data-blended-addressbar-loadbar-mode="edge"] #zen-appcontent-navbar-wrapper::after,
+    :root[data-blended-addressbar-loadbar-mode="edge"][zen-single-toolbar="true"] #zen-tabbox-wrapper::before,
+    :root[data-blended-addressbar-loadbar-mode="edge"][zen-single-toolbar="true"] #zen-tabbox-wrapper::after {
+      transition: opacity 0.12s linear !important;
+    }
+
     :root[data-blended-addressbar-loadbar-mode="glow"] {
       #urlbar > .urlbar-background::before,
       #urlbar > .urlbar-background::after,

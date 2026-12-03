@@ -57,7 +57,11 @@
 }
 
 @media (-moz-pref("zenwashi.tab.switch-animation", 0)),
-       (-moz-pref("zenwashi.tab.switch-animation", 5)) {
+       (-moz-pref("zenwashi.tab.switch-animation", 5)),
+       (-moz-pref("zenwashi.tab.switch-animation", 6)),
+       (-moz-pref("zenwashi.tab.switch-animation", 7)),
+       (-moz-pref("zenwashi.tab.switch-animation", 8)),
+       (-moz-pref("zenwashi.tab.switch-animation", 9)) {
   :root #tabbrowser-tabpanels > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     animation: none !important;
   }
@@ -248,7 +252,7 @@
   :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper {
     transform-origin: center center !important;
     transition:
-      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
       margin 0.24s ease,
       border-radius 0.24s ease,
       background-color var(--blended-addressbar-color-transition, 120ms ease-out),
@@ -256,46 +260,91 @@
       box-shadow 0.24s ease !important;
   }
 
+  /* 顶栏红绿灯在边框缩放期间立即隐去，等外框 0.42s 彻底落位稳定后再留 100ms 间隔（0.52s）柔和渐显，杜绝回位抖动 */
+  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-navbar-wrapper .titlebar-buttonbox-container {
+    opacity: 1;
+    transition:
+      opacity 0.28s var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) 0.52s,
+      color var(--blended-addressbar-color-transition, 120ms ease-out) !important;
+  }
+
   /* 默认档位 (subtle) 与水墨档位 (ink)：一体画框整体微敛至 0.976（超过 5s 自动解除） */
-  :root:not([zenwashi-loading-timedout="true"]):not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):has(.tabbrowser-tab:is([selected], [visuallyselected]):is([busy], [busy="true"])):has(#tabbrowser-tabpanels:not([zen-split-view="true"])) #zen-appcontent-wrapper {
+  :root[zenwashi-tab-busy="true"]:not([zenwashi-loading-timedout="true"]):not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper:has(#tabbrowser-tabpanels:not([zen-split-view="true"])) {
     transform: scale(0.976) !important;
     transition-delay: 0.12s !important;
   }
 
+  :root[zenwashi-tab-busy="true"]:not([zenwashi-loading-timedout="true"]):not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper:has(#tabbrowser-tabpanels:not([zen-split-view="true"])) #zen-appcontent-navbar-wrapper .titlebar-buttonbox-container {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.10s ease-out 0.10s !important;
+  }
+
   /* 档位 deep：宣纸深敛 (一体画框整体深敛至 0.958) */
   @media (-moz-pref("zenwashi.content.loading", "deep")), (-moz-pref("zenwashi.tab.loading-animation", 2)) {
-    :root:not([zenwashi-loading-timedout="true"]):not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):has(.tabbrowser-tab:is([selected], [visuallyselected]):is([busy], [busy="true"])):has(#tabbrowser-tabpanels:not([zen-split-view="true"])) #zen-appcontent-wrapper {
+    :root[zenwashi-tab-busy="true"]:not([zenwashi-loading-timedout="true"]):not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper:has(#tabbrowser-tabpanels:not([zen-split-view="true"])) {
       transform: scale(0.958) !important;
       transition-delay: 0.10s !important;
     }
   }
 
-  /* 档位 off：关闭加载缩放 */
+  /* 档位 off：关闭加载缩放（红绿灯保持常显） */
   @media (-moz-pref("zenwashi.content.loading", "off")), (-moz-pref("zenwashi.tab.loading-animation", 0)) {
-    :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):has(.tabbrowser-tab:is([selected], [visuallyselected]):is([busy], [busy="true"])):has(#tabbrowser-tabpanels:not([zen-split-view="true"])) #zen-appcontent-wrapper {
+    :root[zenwashi-tab-busy="true"]:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper:has(#tabbrowser-tabpanels:not([zen-split-view="true"])) {
       transform: none !important;
       transition-delay: 0s !important;
     }
+
+    :root[zenwashi-tab-busy="true"]:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper:has(#tabbrowser-tabpanels:not([zen-split-view="true"])) #zen-appcontent-navbar-wrapper .titlebar-buttonbox-container {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
   }
 
-  /* 地址栏展开（Cmd+T / Cmd+L 画卷退景）：外层一体画框连同装裱边框与顶栏一起微缩至 0.976 */
-  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):has(#urlbar[open]):has(#tabbrowser-tabpanels:not([zen-split-view="true"])) #zen-appcontent-wrapper {
+  /* 地址栏展开（Cmd+T / Cmd+L 画卷退景 / 仅边框收拢）：外层一体画框连同装裱边框与顶栏一起微缩至 0.976 */
+  :root[zenwashi-urlbar-open="true"]:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper:has(#tabbrowser-tabpanels:not([zen-split-view="true"])) {
     transform: scale(0.976) !important;
     transition-delay: 0s !important;
   }
 
+  :root[zenwashi-urlbar-open="true"]:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper:has(#tabbrowser-tabpanels:not([zen-split-view="true"])) #zen-appcontent-navbar-wrapper .titlebar-buttonbox-container {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.05s ease-out 0s !important;
+  }
+
+  /* 档位 frame（仅边框收拢）：0.34s 纯合成缩放，红绿灯等外框完全稳定后再间隔 100ms（0.44s）柔和渐显 */
+  @media (-moz-pref("zenwashi.urlbar.recede", "frame")) {
+    :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper {
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color var(--blended-addressbar-color-transition, 120ms ease-out) !important;
+    }
+
+    :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-navbar-wrapper .titlebar-buttonbox-container {
+      transition:
+        opacity 0.28s var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) 0.44s,
+        color var(--blended-addressbar-color-transition, 120ms ease-out) !important;
+    }
+  }
+
   @media (-moz-pref("zenwashi.urlbar.recede", "off")), (-moz-pref("zenwashi.urlbar.animation", 0)) {
-    :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):has(#urlbar[open]):has(#tabbrowser-tabpanels:not([zen-split-view="true"])) #zen-appcontent-wrapper {
+    :root[zenwashi-urlbar-open="true"]:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper:has(#tabbrowser-tabpanels:not([zen-split-view="true"])) {
       transform: none !important;
       transition-delay: 0s !important;
+    }
+
+    :root[zenwashi-urlbar-open="true"]:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]) #zen-appcontent-wrapper:has(#tabbrowser-tabpanels:not([zen-split-view="true"])) #zen-appcontent-navbar-wrapper .titlebar-buttonbox-container {
+      opacity: 1 !important;
+      pointer-events: auto !important;
     }
   }
 
   /* 避免加载或地址栏展开时内层 hbox.deck-selected 与外层 #zen-appcontent-wrapper 双重叠加缩放
      （仅重置 transform，保留第 11 节标签切换 scale 与 12.3/12.4 节柔焦变量继承；
      注意必须带 #browser，否则特异性比 viewport-motion.css §12.4 少一个 ID 会被压回去） */
-  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):has(.tabbrowser-tab:is([selected], [visuallyselected]):is([busy], [busy="true"])) #browser #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)),
-  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]) #browser:has(#urlbar[open]) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+  :root[zenwashi-tab-busy="true"]:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]) #browser #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)),
+  :root[zenwashi-urlbar-open="true"]:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]) #browser #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     transform: none !important;
   }
 }
@@ -414,6 +463,193 @@
 
   :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #tabbrowser-tabbox > :not(#zen-toast-container) {
     z-index: auto !important;
+  }
+}
+
+/* =============================================================================
+   2.5. 融合顶栏圆润桌边 (zenwashi.urlbar.desk-edge)
+   - A + B 结合：顶栏下方左右收圆（12px）+ 3D 弧形倒角光影（顶部受光棱 + 底部卷边收暗）。
+   - 无缺角解法：把外框 #zen-appcontent-wrapper 的垫底色绑到网页实时采样色
+     （--zen-tab-header-background 叠在实体底色之上），圆角外侧无缝承接网页顶边，
+     不透墙纸、不遮挡网页哪怕 1px 的内容。
+   ============================================================================= */
+
+:root {
+  --zenwashi-header-desk-radius: 8px;
+  --zenwashi-desk-pad-bg: var(--zenwashi-bg-surface);
+  --zenwashi-header-desk-sheen: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 48%,
+    rgba(255, 255, 255, 0.00) 82%,
+    rgba(38, 36, 33, 0.03) 100%
+  );
+  --zenwashi-header-desk-bevel:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+}
+
+:root[data-blended-body-mode="light"] {
+  --zenwashi-desk-pad-bg: #FFFFFF;
+}
+
+:root[data-blended-body-mode="dark"] {
+  --zenwashi-desk-pad-bg: #14161A;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-blended-mode="light"]) {
+    --zenwashi-header-desk-sheen: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.015) 48%,
+      rgba(0, 0, 0, 0.00) 80%,
+      rgba(0, 0, 0, 0.12) 100%
+    );
+    --zenwashi-header-desk-bevel:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  }
+}
+
+:root[data-blended-mode="dark"] {
+  --zenwashi-header-desk-sheen: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.015) 48%,
+    rgba(0, 0, 0, 0.00) 80%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+  --zenwashi-header-desk-bevel:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+}
+
+@media (-moz-pref("zenwashi.urlbar.desk-edge", "soft")) {
+  :root {
+    --zenwashi-header-desk-radius: 6px;
+    --zenwashi-header-desk-bevel:
+      inset 0 1px 0 rgba(255, 255, 255, 0.70),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.50);
+  }
+
+  :root[data-blended-mode="dark"] {
+    --zenwashi-header-desk-bevel:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  }
+}
+
+@media (-moz-pref("zenwashi.urlbar.desk-edge", "soft")) and (prefers-color-scheme: dark) {
+  :root:not([data-blended-mode="light"]) {
+    --zenwashi-header-desk-bevel:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  }
+}
+
+@media (-moz-pref("zenwashi.urlbar.desk-edge", "deep")) {
+  :root {
+    --zenwashi-header-desk-radius: 12px;
+    --zenwashi-header-desk-sheen: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.10) 45%,
+      rgba(255, 255, 255, 0.00) 80%,
+      rgba(38, 36, 33, 0.04) 100%
+    );
+    --zenwashi-header-desk-bevel:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1.5px 0 rgba(255, 255, 255, 0.72);
+  }
+
+  :root[data-blended-mode="dark"] {
+    --zenwashi-header-desk-sheen: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.02) 46%,
+      rgba(0, 0, 0, 0.00) 78%,
+      rgba(0, 0, 0, 0.16) 100%
+    );
+    --zenwashi-header-desk-bevel:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.09);
+  }
+}
+
+@media (-moz-pref("zenwashi.urlbar.desk-edge", "deep")) and (prefers-color-scheme: dark) {
+  :root:not([data-blended-mode="light"]) {
+    --zenwashi-header-desk-sheen: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.02) 46%,
+      rgba(0, 0, 0, 0.00) 78%,
+      rgba(0, 0, 0, 0.16) 100%
+    );
+    --zenwashi-header-desk-bevel:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.09);
+  }
+}
+
+/* 保持单层 @media，先应用圆润桌边，再由下方 off/blended=false 规则单层兜底关闭 */
+/* 外框垫角：用网页实时采样色填满顶栏圆角外侧的三角区，杜绝透明缺角 */
+:root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-wrapper {
+  background-color: var(--zenwashi-desk-pad-bg, var(--zenwashi-bg-surface)) !important;
+  background-image: linear-gradient(
+    var(--zen-tab-header-background, transparent),
+    var(--zen-tab-header-background, transparent)
+  ) !important;
+}
+
+/* 顶栏下沿收圆（方案 B） */
+:root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-navbar-wrapper {
+  border-end-start-radius: var(--zenwashi-header-desk-radius, 8px) !important;
+  border-end-end-radius: var(--zenwashi-header-desk-radius, 8px) !important;
+  corner-shape: var(--zenwashi-corner-shape, round) !important;
+}
+
+/* 内层承载干净的顶部/底沿高光唇边与柔和表面弧度（无暗色模糊脏边） */
+:root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-navbar-container {
+  border-radius: inherit !important;
+  corner-shape: inherit !important;
+  background-image: var(--zenwashi-header-desk-sheen) !important;
+  box-shadow: var(--zenwashi-header-desk-bevel) !important;
+}
+
+/* 避免 #nav-bar 再额外画一条生硬底线，由外层圆角投影与亮唇边统一收边 */
+:root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-navbar-wrapper:not(:has(#PersonalToolbar:not([hidden]):not([collapsed]))) #nav-bar {
+  border-radius: inherit !important;
+  corner-shape: inherit !important;
+  box-shadow: none !important;
+}
+
+:root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-navbar-wrapper:has(#PersonalToolbar:not([hidden]):not([collapsed])) #PersonalToolbar {
+  border-radius: inherit !important;
+  corner-shape: inherit !important;
+}
+
+@media (-moz-pref("zenwashi.urlbar.desk-edge", "off")),
+       (-moz-pref("zenwashi.urlbar.blended", false)) {
+  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-wrapper {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-navbar-wrapper {
+    border-end-start-radius: 0px !important;
+    border-end-end-radius: 0px !important;
+  }
+
+  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-navbar-container {
+    border-radius: 0 !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+
+  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-navbar-wrapper:not(:has(#PersonalToolbar:not([hidden]):not([collapsed]))) #nav-bar,
+  :root:not([zen-single-toolbar="true"]):not([inFullscreen]):not([inDOMFullscreen]):not([macOSNativeFullscreen]):not([zen-no-padding="true"]):not([zen-compact-mode="true"]):not([data-blended-split-bars="true"]) #zen-appcontent-navbar-wrapper:has(#PersonalToolbar:not([hidden]):not([collapsed])) #PersonalToolbar {
+    border-radius: 0 !important;
   }
 }
 

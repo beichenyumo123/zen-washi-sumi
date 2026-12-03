@@ -69,6 +69,11 @@
   let scrollbox = null;
   let layer = null;
   let stroke = null;
+  let capTop = null;
+  let capBody = null;
+  let capBottom = null;
+  let lastLayerRect = null;
+  let lastStrokeLeft = "";
   let lastTab = null;
   let raf = 0;
   let started = 0;
@@ -77,6 +82,10 @@
   let toY = 0;
   let closeGuardUntil = 0;
   let installed = false;
+  let listenersActive = false;
+  let enabledCached = false;
+  let reducedMotionMatched = false;
+  let reducedMotionMedia = null;
 
   // ---- 小工具 -------------------------------------------------------------
   const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -93,19 +102,20 @@
     }
   }
 
+  function refreshEnabledPref() {
+    enabledCached = prefInt(PREF, 0) === 1;
+  }
+
   function enabled() {
-    return prefInt(PREF, 0) === 1;
+    return enabledCached;
+  }
+
+  function onReducedMotionChange(event) {
+    reducedMotionMatched = event.matches === true;
   }
 
   function reducedMotion() {
-    try {
-      return (
-        win.gReduceMotion === true ||
-        win.matchMedia("(prefers-reduced-motion: reduce)").matches
-      );
-    } catch (e) {
-      return false;
-    }
+    return win.gReduceMotion === true || reducedMotionMatched;
   }
 
   function isVertical() {
@@ -117,7 +127,7 @@
    * 取一张标签的可见卡片矩形；不在主滚动列表里、hidden、aria-hidden、
    * 或者尺寸为 0 时返回 null。pinned/essential 在别的容器里，自然被排除。
    */
-  function measure(tab) {
+  function measure(tab, includeRtl = false) {
     if (!tab || !tab.isConnected) {
       return null;
     }
@@ -132,7 +142,14 @@
     if (rect.height < 8 || rect.width < 8) {
       return null;
     }
-    const rtl = win.getComputedStyle(tab).direction === "rtl";
+    let rtl = false;
+    if (includeRtl) {
+      try {
+        rtl = tab.matches(":dir(rtl)");
+      } catch {
+        rtl = win.getComputedStyle(tab).direction === "rtl";
+      }
+    }
     return {
       rect,
       rtl,
@@ -155,10 +172,29 @@
     stroke = win.document.createElement("div");
     stroke.id = STROKE_ID;
     stroke.setAttribute("aria-hidden", "true");
-    // 定位同样内联兜底：即使主题 CSS 没加载，墨痕也不会变成层里的静态块。
-    stroke.style.position = "absolute";
-    stroke.style.top = "0px";
-    stroke.style.opacity = "0";
+    // 定位同样内联兜底：三段纯 transform 胶囊，逐帧零 height 重排。
+    stroke.style.cssText =
+      `position:absolute;top:0;left:0;width:${BAR_WIDTH}px;height:0;` +
+      "background:transparent;opacity:0;pointer-events:none;";
+
+    const pieceBase =
+      `position:absolute;top:0;left:0;width:${BAR_WIDTH}px;` +
+      "background:var(--zenwashi-accent,currentColor);pointer-events:none;";
+    capTop = win.document.createElement("div");
+    capTop.className = "zenwashi-tab-ink-piece";
+    capTop.style.cssText = `${pieceBase}height:${BAR_WIDTH}px;border-radius:999px;`;
+
+    capBody = win.document.createElement("div");
+    capBody.className = "zenwashi-tab-ink-piece";
+    capBody.style.cssText = `${pieceBase}height:1px;transform-origin:0 0;`;
+
+    capBottom = win.document.createElement("div");
+    capBottom.className = "zenwashi-tab-ink-piece";
+    capBottom.style.cssText = `${pieceBase}height:${BAR_WIDTH}px;border-radius:999px;`;
+
+    stroke.appendChild(capTop);
+    stroke.appendChild(capBody);
+    stroke.appendChild(capBottom);
     layer.appendChild(stroke);
     win.document.documentElement.appendChild(layer);
   }
@@ -171,14 +207,48 @@
     if (rect.width < 8 || rect.height < 8) {
       return null;
     }
-    layer.style.left = rect.left + "px";
-    layer.style.top = rect.top + "px";
-    layer.style.width = rect.width + "px";
-    layer.style.height = rect.height + "px";
+    if (
+      !lastLayerRect ||
+      lastLayerRect.left !== rect.left ||
+      lastLayerRect.top !== rect.top ||
+      lastLayerRect.width !== rect.width ||
+      lastLayerRect.height !== rect.height
+    ) {
+      lastLayerRect = {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      };
+      layer.style.left = rect.left + "px";
+      layer.style.top = rect.top + "px";
+      layer.style.width = rect.width + "px";
+      layer.style.height = rect.height + "px";
+    }
     return rect;
   }
 
+  function renderCapsuleHeight(totalHeight) {
+    const h = Math.max(BAR_WIDTH, totalHeight);
+    const bodyTop = BAR_WIDTH * 0.4;
+    const bodyLen = Math.max(0, h - BAR_WIDTH * 0.8);
+    capBody.style.transform = `translate3d(0, ${bodyTop}px, 0) scaleY(${bodyLen.toFixed(3)})`;
+    capBottom.style.transform = `translate3d(0, ${(h - BAR_WIDTH).toFixed(2)}px, 0)`;
+  }
+
   // ---- 动画 ---------------------------------------------------------------
+  function clearWillChange() {
+    if (stroke) {
+      stroke.style.willChange = "";
+    }
+    if (capBody) {
+      capBody.style.willChange = "";
+    }
+    if (capBottom) {
+      capBottom.style.willChange = "";
+    }
+  }
+
   function stop() {
     if (raf) {
       win.cancelAnimationFrame(raf);
@@ -186,7 +256,7 @@
     }
     if (stroke) {
       stroke.style.opacity = "0";
-      stroke.style.willChange = "";
+      clearWillChange();
     }
   }
 
@@ -200,14 +270,14 @@
     const top = forward ? lerp(fromY, toY, trail) : lerp(fromY, toY, lead);
     const bottom = forward ? lerp(fromY, toY, lead) : lerp(fromY, toY, trail);
 
-    // 纵向位移改走合成层 transform，减少布局属性写入；高度保持实值以维持圆头不拉伸。
-    stroke.style.transform = `translate3d(0, ${top}px, 0)`;
-    stroke.style.height = bottom - top + BAR_LENGTH + "px";
+    // 三段纯合成层 transform（translate3d + scaleY），零 height 重排且保持圆头不拉伸。
+    stroke.style.transform = `translate3d(0, ${top.toFixed(2)}px, 0)`;
+    renderCapsuleHeight(bottom - top + BAR_LENGTH);
 
     // 入场 32ms；最后 16% 化开；抵达时归零。
     const fadeIn = easeOutCubic(clamp01(t / 0.1));
     const fadeOut = t <= 0.84 ? 1 : 1 - (t - 0.84) / 0.16;
-    stroke.style.opacity = String(clamp01(0.9 * fadeIn * fadeOut));
+    stroke.style.opacity = clamp01(0.9 * fadeIn * fadeOut).toFixed(3);
 
     if (t < 1) {
       raf = win.requestAnimationFrame(frame);
@@ -215,7 +285,7 @@
     }
     raf = 0;
     stroke.style.opacity = "0";
-    stroke.style.willChange = "";
+    clearWillChange();
   }
 
   function animate(from, to) {
@@ -262,14 +332,19 @@
     const left = to.rtl
       ? edge.right - viewport.left - BAR_WIDTH - 2
       : edge.left - viewport.left + 2;
-    stroke.style.left = left + "px";
-    stroke.style.width = BAR_WIDTH + "px";
+    const leftCss = left.toFixed(1) + "px";
+    if (lastStrokeLeft !== leftCss) {
+      lastStrokeLeft = leftCss;
+      stroke.style.left = leftCss;
+    }
 
     fromY = startBarTop;
     toY = toBarTop;
     stroke.style.willChange = "transform, opacity";
-    stroke.style.transform = `translate3d(0, ${fromY}px, 0)`;
-    stroke.style.height = BAR_LENGTH + "px";
+    capBody.style.willChange = "transform";
+    capBottom.style.willChange = "transform";
+    stroke.style.transform = `translate3d(0, ${fromY.toFixed(2)}px, 0)`;
+    renderCapsuleHeight(BAR_LENGTH);
     stroke.style.opacity = "0";
 
     started = win.performance.now();
@@ -306,8 +381,8 @@
       return;
     }
 
-    const from = measure(fromTab);
-    const to = measure(toTab);
+    const from = measure(fromTab, false);
+    const to = measure(toTab, true);
     if (!from || !to) {
       stop();
       return;
@@ -324,22 +399,44 @@
   }
 
   function onResize() {
+    lastLayerRect = null;
     stop();
   }
 
-  function onPrefChange() {
-    if (!enabled()) {
+  function syncListeners() {
+    const active = enabled();
+    if (active && !listenersActive && tabContainer) {
+      lastTab = win.gBrowser?.selectedTab || null;
+      tabContainer.addEventListener("TabSelect", onTabSelect);
+      tabContainer.addEventListener("TabClose", onTabClose);
+      win.addEventListener("resize", onResize, true);
+      listenersActive = true;
+    } else if (!active && listenersActive && tabContainer) {
+      tabContainer.removeEventListener("TabSelect", onTabSelect);
+      tabContainer.removeEventListener("TabClose", onTabClose);
+      win.removeEventListener("resize", onResize, true);
+      listenersActive = false;
+      lastTab = null;
       stop();
     }
   }
 
+  function onPrefChange() {
+    refreshEnabledPref();
+    syncListeners();
+  }
+
   function destroy() {
     stop();
-    if (tabContainer) {
+    if (listenersActive && tabContainer) {
       tabContainer.removeEventListener("TabSelect", onTabSelect);
       tabContainer.removeEventListener("TabClose", onTabClose);
+      win.removeEventListener("resize", onResize, true);
+      listenersActive = false;
     }
-    win.removeEventListener("resize", onResize, true);
+    try {
+      reducedMotionMedia?.removeEventListener?.("change", onReducedMotionChange);
+    } catch {}
     try {
       Services.prefs.removeObserver(PREF, onPrefChange);
     } catch (e) {
@@ -348,6 +445,11 @@
     layer?.remove();
     layer = null;
     stroke = null;
+    capTop = null;
+    capBody = null;
+    capBottom = null;
+    lastLayerRect = null;
+    lastStrokeLeft = "";
     tabContainer = null;
     scrollbox = null;
     installed = false;
@@ -369,10 +471,15 @@
       return false;
     }
 
-    lastTab = browser.selectedTab;
-    tabContainer.addEventListener("TabSelect", onTabSelect);
-    tabContainer.addEventListener("TabClose", onTabClose);
-    win.addEventListener("resize", onResize, true);
+    refreshEnabledPref();
+    try {
+      reducedMotionMedia = win.matchMedia("(prefers-reduced-motion: reduce)");
+      reducedMotionMatched = reducedMotionMedia?.matches === true;
+      reducedMotionMedia?.addEventListener?.("change", onReducedMotionChange);
+    } catch {
+      reducedMotionMatched = false;
+    }
+    syncListeners();
     win.addEventListener("unload", destroy, { once: true });
     try {
       Services.prefs.addObserver(PREF, onPrefChange);

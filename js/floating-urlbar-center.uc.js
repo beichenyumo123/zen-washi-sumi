@@ -29,21 +29,49 @@
   win.__zenwashiFloatCenter = true;
 
   const PREF = "zenwashi.urlbar.float-centered";
+  const PREF_SMOOTH_HEIGHT = "zenwashi.urlbar.smooth-height";
   const ATTR_POS = "zenwashi-float-positioned";
   const ATTR_OPENING = "zenwashi-urlbar-opening";
+  const ATTR_OPEN = "zenwashi-urlbar-open";
+  const ATTR_FLOATING_OPEN = "zenwashi-urlbar-floating-open";
 
   const doc = win.document;
   const root = doc.documentElement;
 
-  const reducedMotion = () =>
-    win.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+  let reducedMotionMedia = null;
+  let reducedMotionMatched = false;
+  try {
+    reducedMotionMedia = win.matchMedia?.("(prefers-reduced-motion: reduce)") || null;
+    reducedMotionMatched = reducedMotionMedia?.matches === true;
+    reducedMotionMedia?.addEventListener?.("change", e => {
+      reducedMotionMatched = e.matches === true;
+    });
+  } catch {}
+
+  const reducedMotion = () => win.gReduceMotion === true || reducedMotionMatched;
+
+  let enabledCached = true;
+  let smoothHeightCached = false;
+  function refreshEnabledPref() {
+    try {
+      enabledCached = Services.prefs.getBoolPref(PREF);
+    } catch {
+      enabledCached = true;
+    }
+    try {
+      smoothHeightCached = Services.prefs.getBoolPref(PREF_SMOOTH_HEIGHT);
+    } catch {
+      smoothHeightCached = false;
+    }
+  }
+  refreshEnabledPref();
 
   function enabled() {
-    try {
-      return Services.prefs.getBoolPref(PREF);
-    } catch {
-      return true;
-    }
+    return enabledCached;
+  }
+
+  function smoothHeightEnabled() {
+    return smoothHeightCached;
   }
 
   function urlbar() {
@@ -59,9 +87,12 @@
   }
 
   let wasOpen = false;
+  let resultsObserved = false;
   let openingTimer = null;
   let heightAnim = null;
   let lastViewHeight = 0;
+  let lastFloatX = "";
+  let lastFloatY = "";
   let rafId = 0;
 
   function clearHeightAnim() {
@@ -105,7 +136,9 @@
       heightAnim.cancel();
       heightAnim = null;
     }
-    view.style.overflow = "";
+    if (view.style.overflow) {
+      view.style.overflow = "";
+    }
 
     const targetH = view.getBoundingClientRect().height;
     lastViewHeight = targetH;
@@ -144,6 +177,9 @@
   }
 
   function scheduleHeightCheck() {
+    if (!smoothHeightEnabled()) {
+      return;
+    }
     const bar = urlbar();
     if (!bar || !bar.hasAttribute("open")) {
       return;
@@ -152,6 +188,39 @@
       return;
     }
     rafId = win.requestAnimationFrame(animateViewHeight);
+  }
+
+  function syncResultsObserver(active) {
+    const shouldObserve = active && smoothHeightEnabled();
+    if (shouldObserve && !resultsObserved) {
+      const results = urlbarResults();
+      if (results) {
+        resultsObserver.observe(results, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["hidden", "type", "style"],
+        });
+        resultsObserved = true;
+      }
+    } else if (!shouldObserve && resultsObserved) {
+      resultsObserver.disconnect();
+      resultsObserved = false;
+    }
+  }
+
+  function clearFloatState() {
+    if (root.hasAttribute(ATTR_POS)) {
+      root.removeAttribute(ATTR_POS);
+    }
+    if (lastFloatX) {
+      lastFloatX = "";
+      root.style.removeProperty("--zenwashi-float-x");
+    }
+    if (lastFloatY) {
+      lastFloatY = "";
+      root.style.removeProperty("--zenwashi-float-y");
+    }
   }
 
   function place() {
@@ -163,6 +232,18 @@
     const isOpen = bar.hasAttribute("open");
     const isFloating = isOpen && bar.hasAttribute("zen-floating-urlbar");
 
+    // 用 :root 属性替代 CSS 中的 :root:has(#urlbar[open]) 全局回溯匹配，降低 Stylo 样式失效开销
+    if (isOpen) {
+      if (root.getAttribute(ATTR_OPEN) !== "true") root.setAttribute(ATTR_OPEN, "true");
+    } else if (root.hasAttribute(ATTR_OPEN)) {
+      root.removeAttribute(ATTR_OPEN);
+    }
+    if (isFloating) {
+      if (root.getAttribute(ATTR_FLOATING_OPEN) !== "true") root.setAttribute(ATTR_FLOATING_OPEN, "true");
+    } else if (root.hasAttribute(ATTR_FLOATING_OPEN)) {
+      root.removeAttribute(ATTR_FLOATING_OPEN);
+    }
+
     if (isOpen && !wasOpen) {
       wasOpen = true;
       clearHeightAnim();
@@ -171,47 +252,86 @@
       root.setAttribute(ATTR_OPENING, "true");
       openingTimer = win.setTimeout(() => {
         openingTimer = null;
-        root.removeAttribute(ATTR_OPENING);
-      }, 380);
-      // 记录首帧高度作为后续增减候选项的过渡起点
-      rafId = win.requestAnimationFrame(() => {
-        rafId = 0;
-        const view = urlbarView();
-        lastViewHeight = view ? view.getBoundingClientRect().height : 0;
-      });
+        if (root.hasAttribute(ATTR_OPENING)) {
+          root.removeAttribute(ATTR_OPENING);
+        }
+      }, 500);
+      syncResultsObserver(true);
+      if (smoothHeightEnabled()) {
+        // 仅在开启高度平滑过渡时记录首帧高度作为过渡起点
+        rafId = win.requestAnimationFrame(() => {
+          rafId = 0;
+          const view = urlbarView();
+          lastViewHeight = view ? view.getBoundingClientRect().height : 0;
+        });
+      }
     } else if (!isOpen && wasOpen) {
       wasOpen = false;
       lastViewHeight = 0;
+      syncResultsObserver(false);
       clearHeightAnim();
       clearOpeningFlag();
     }
 
     if (!isFloating || !enabled()) {
-      root.removeAttribute(ATTR_POS);
+      clearFloatState();
       return;
     }
 
     const browser = win.gBrowser?.selectedBrowser;
     if (!browser) {
-      root.removeAttribute(ATTR_POS);
+      clearFloatState();
       return;
     }
 
     const rect = browser.getBoundingClientRect();
     if (!rect.width || !rect.height) {
-      root.removeAttribute(ATTR_POS);
+      clearFloatState();
       return;
     }
 
     // 水平居中于内容区，顶边锚定在内容区约 28% 处（输入框高度稳定不跳动）
     const anchorTop = Math.round(rect.top + Math.min(Math.max(rect.height * 0.28, 120), 280));
-    root.style.setProperty("--zenwashi-float-x", `${rect.left + rect.width / 2}px`);
-    root.style.setProperty("--zenwashi-float-y", `${anchorTop}px`);
-    root.setAttribute(ATTR_POS, "true");
+    const nextX = `${rect.left + rect.width / 2}px`;
+    const nextY = `${anchorTop}px`;
+    if (nextX !== lastFloatX) {
+      lastFloatX = nextX;
+      root.style.setProperty("--zenwashi-float-x", nextX);
+    }
+    if (nextY !== lastFloatY) {
+      lastFloatY = nextY;
+      root.style.setProperty("--zenwashi-float-y", nextY);
+    }
+    if (root.getAttribute(ATTR_POS) !== "true") {
+      root.setAttribute(ATTR_POS, "true");
+    }
   }
 
   const barObserver = new MutationObserver(place);
   const resultsObserver = new MutationObserver(scheduleHeightCheck);
+  const prefObserver = {
+    observe() {
+      refreshEnabledPref();
+      if (!smoothHeightEnabled()) {
+        syncResultsObserver(false);
+        clearHeightAnim();
+      } else if (wasOpen) {
+        syncResultsObserver(true);
+      }
+      place();
+    },
+  };
+
+  const onResize = () => {
+    if (wasOpen || root.hasAttribute(ATTR_POS)) {
+      place();
+    }
+  };
+  const onTabSelect = () => {
+    if (root.hasAttribute(ATTR_POS)) {
+      place();
+    }
+  };
 
   const attach = () => {
     const bar = urlbar();
@@ -222,14 +342,8 @@
       attributes: true,
       attributeFilter: ["open", "zen-floating-urlbar", "breakout-extend"],
     });
-    const results = urlbarResults();
-    if (results) {
-      resultsObserver.observe(results, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["hidden", "type", "style"],
-      });
+    if (bar.hasAttribute("open")) {
+      place();
     }
     return true;
   };
@@ -238,10 +352,27 @@
     win.addEventListener("load", attach, { once: true });
   }
 
-  win.addEventListener("resize", place);
-  win.addEventListener("TabSelect", () => {
-    if (root.hasAttribute(ATTR_POS)) {
-      place();
-    }
-  });
+  try {
+    Services.prefs.addObserver(PREF, prefObserver);
+    Services.prefs.addObserver(PREF_SMOOTH_HEIGHT, prefObserver);
+  } catch {}
+
+  win.addEventListener("resize", onResize);
+  win.addEventListener("TabSelect", onTabSelect);
+  win.addEventListener("unload", () => {
+    barObserver.disconnect();
+    resultsObserver.disconnect();
+    clearHeightAnim();
+    clearOpeningFlag();
+    clearFloatState();
+    root.removeAttribute(ATTR_OPEN);
+    root.removeAttribute(ATTR_FLOATING_OPEN);
+    win.removeEventListener("resize", onResize);
+    win.removeEventListener("TabSelect", onTabSelect);
+    try {
+      Services.prefs.removeObserver(PREF, prefObserver);
+      Services.prefs.removeObserver(PREF_SMOOTH_HEIGHT, prefObserver);
+    } catch {}
+    delete win.__zenwashiFloatCenter;
+  }, { once: true });
 })();

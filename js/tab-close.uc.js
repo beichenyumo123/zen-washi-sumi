@@ -33,6 +33,11 @@
 
   let activeCloses = 0;
   const rootAttrTimers = new Map();
+  let modeCached = MODE_SLIDE;
+  let simplifyCached = true;
+  let rightSideCached = false;
+  let reducedMotionMatched = false;
+  let reducedMotionMedia = null;
 
   function prefInt(name, fallback) {
     try {
@@ -50,9 +55,37 @@
     }
   }
 
+  function refreshPrefs() {
+    modeCached = prefInt(PREF_MODE, MODE_SLIDE);
+    simplifyCached = prefBool(PREF_SIMPLIFY, true);
+    rightSideCached = prefBool(PREF_RIGHT_SIDE, false);
+  }
+  refreshPrefs();
+
+  try {
+    reducedMotionMedia = win.matchMedia?.("(prefers-reduced-motion: reduce)") || null;
+    reducedMotionMatched = reducedMotionMedia?.matches === true;
+    reducedMotionMedia?.addEventListener?.("change", e => {
+      reducedMotionMatched = e.matches === true;
+    });
+  } catch {}
+
+  const prefObserver = {
+    observe() {
+      refreshPrefs();
+    },
+  };
+  try {
+    Services.prefs.addObserver(PREF_MODE, prefObserver);
+    Services.prefs.addObserver(PREF_SIMPLIFY, prefObserver);
+    Services.prefs.addObserver(PREF_RIGHT_SIDE, prefObserver);
+  } catch {}
+
   function pulseRootAttr(name, ms) {
     const root = win.document.documentElement;
-    root.setAttribute(name, "");
+    if (!root.hasAttribute(name)) {
+      root.setAttribute(name, "");
+    }
     const previous = rootAttrTimers.get(name);
     if (previous) {
       win.clearTimeout(previous);
@@ -61,7 +94,9 @@
       name,
       win.setTimeout(() => {
         rootAttrTimers.delete(name);
-        root.removeAttribute(name);
+        if (root.hasAttribute(name)) {
+          root.removeAttribute(name);
+        }
       }, ms)
     );
   }
@@ -91,25 +126,33 @@
       return Promise.resolve();
     }
 
-    const mode = prefInt(PREF_MODE, MODE_SLIDE);
+    const mode = modeCached;
     const duration = mode === MODE_FADE ? FADE_MS : EXIT_MS;
+    const switchPulseMs = (mode === MODE_OFF ? 0 : duration) + 60;
 
-    // 无论关闭动效是否开启、是否触发并发上限，关闭触发的自动切页都应跳过按压与切换缩放
-    if (prefBool(PREF_SIMPLIFY, true)) {
-      pulseRootAttr(ATTR_SWITCH, (mode === MODE_OFF ? 0 : duration) + 60);
-    }
-
-    if (win.gReduceMotion || win.document.hidden || mode === MODE_OFF) {
+    if (
+      win.gReduceMotion === true ||
+      reducedMotionMatched ||
+      win.document.hidden ||
+      mode === MODE_OFF
+    ) {
+      if (simplifyCached) {
+        pulseRootAttr(ATTR_SWITCH, switchPulseMs);
+      }
       return Promise.resolve();
     }
 
+    // 先读后写：避免先给 :root 写关闭属性触发强制样式/布局重排后再量尺寸
     const { height, marginBottom, opacity } = measureItem(item);
+    if (simplifyCached) {
+      pulseRootAttr(ATTR_SWITCH, switchPulseMs);
+    }
     if (height < 1 || activeCloses >= MAX_ANIM) {
       return Promise.resolve();
     }
 
     // 向侧栏外侧抽离：右侧栏向右滑出 +14px，左侧栏向左滑出 -14px
-    const dir = prefBool(PREF_RIGHT_SIDE, false) ? 1 : -1;
+    const dir = rightSideCached ? 1 : -1;
     const slideX = mode === MODE_FADE ? 0 : dir * SLIDE_PX;
 
     item.setAttribute(ATTR_CLOSING, "");
@@ -140,7 +183,13 @@
     }
 
     return new Promise(resolve => {
-      win.setTimeout(() => {
+      let done = false;
+      const finish = () => {
+        if (done) {
+          return;
+        }
+        done = true;
+        win.clearTimeout(fallbackTimer);
         resolve();
         activeCloses = Math.max(0, activeCloses - 1);
 
@@ -160,7 +209,10 @@
           }
         };
         win.requestAnimationFrame(settle);
-      }, duration);
+      };
+
+      const fallbackTimer = win.setTimeout(finish, duration + 80);
+      animation.finished.then(finish, finish);
     });
   }
 
@@ -185,4 +237,16 @@
       }
     }, 100);
   }
+
+  win.addEventListener("unload", () => {
+    for (const t of rootAttrTimers.values()) {
+      win.clearTimeout(t);
+    }
+    rootAttrTimers.clear();
+    try {
+      Services.prefs.removeObserver(PREF_MODE, prefObserver);
+      Services.prefs.removeObserver(PREF_SIMPLIFY, prefObserver);
+      Services.prefs.removeObserver(PREF_RIGHT_SIDE, prefObserver);
+    } catch {}
+  }, { once: true });
 })();

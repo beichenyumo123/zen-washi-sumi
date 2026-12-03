@@ -167,7 +167,6 @@
   :root:not([zen-compact-mode="true"]) #tabbrowser-tabs,
   :root:not([zen-compact-mode="true"]) #zen-sidebar-bottom-buttons,
   :root:not([zen-compact-mode="true"]) #zen-sidebar-icons-wrapper,
-  :root:not([zen-compact-mode="true"]) #zen-workspaces-button,
   :root:not([zen-compact-mode="true"]) #zen-workspaces-button-wrapper,
   :root:not([zen-compact-mode="true"]) .zen-workspaces-button {
     background-color: transparent !important;

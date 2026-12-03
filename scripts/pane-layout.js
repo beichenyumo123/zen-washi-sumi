@@ -7,13 +7,14 @@ var BlendedAddressbarModule = ((options) => {
   const removeStylePropertyIfChanged = options.removeStylePropertyIfChanged;
   const setStylePropertyIfChanged = options.setStylePropertyIfChanged;
   const paneCornerSelector = '#tabbrowser-tabpanels > .browserSidebarContainer:not(.zen-glance-overlay)';
-  const paneCornerNeighborSelector = `${paneCornerSelector}, #sidebar-box[sidebar-panel-open]:not([hidden])`;
   const paneCornerRadiusProperties = [
     '--blended-addressbar-split-radius-top-left',
     '--blended-addressbar-split-radius-top-right',
     '--blended-addressbar-split-radius-bottom-right',
     '--blended-addressbar-split-radius-bottom-left'
   ];
+  const activeStyledPanes = new Set();
+  const lastWrittenPaneStyles = new WeakMap();
   let paneCornerMutationObserver = null;
   let paneCornerUpdateTimer = 0;
   let paneSidebarResizeObserver = null;
@@ -25,6 +26,7 @@ var BlendedAddressbarModule = ((options) => {
     for (const property of paneCornerRadiusProperties) {
       removeStylePropertyIfChanged(pane.style, property);
     }
+    lastWrittenPaneStyles.set(pane, pane.getAttribute('style') || '');
   }
 
   function setPaneCornerRadius(pane, property, shouldRound, radius) {
@@ -71,7 +73,9 @@ var BlendedAddressbarModule = ((options) => {
       && root.getAttribute('inDOMFullscreen') !== 'true'
       && !root.hasAttribute('customizing')
       && !(root.getAttribute('zen-compact-mode') === 'true' && readBoolPref('zen.view.compact.hide-toolbar', false));
-    root.toggleAttribute('data-blended-sidebar-column', enabled);
+    if (root.hasAttribute('data-blended-sidebar-column') !== enabled) {
+      root.toggleAttribute('data-blended-sidebar-column', enabled);
+    }
     if (!enabled) return;
 
     const nav = chromeDoc.getElementById('nav-bar');
@@ -96,12 +100,17 @@ var BlendedAddressbarModule = ((options) => {
     const tabpanels = chromeDoc.getElementById('tabbrowser-tabpanels');
     const tabbox = chromeDoc.getElementById('tabbrowser-tabbox');
     const sidebarBox = chromeDoc.getElementById('sidebar-box');
-    const panes = Array.from(chromeDoc.querySelectorAll(paneCornerSelector));
+    const allowTopRadius = tabpanels?.getAttribute('zen-split-view') === 'true';
+    const activePaneSelector = allowTopRadius
+      ? '#tabbrowser-tabpanels > .browserSidebarContainer:is([zen-split="true"], .deck-selected, .zen-glance-background):not(.zen-glance-overlay)'
+      : '#tabbrowser-tabpanels > .browserSidebarContainer:is(.deck-selected, .zen-glance-background):not(.zen-glance-overlay)';
+    const panes = tabpanels ? Array.from(chromeDoc.querySelectorAll(activePaneSelector)) : [];
 
     if (!tabpanels || !panes.length) {
-      for (const pane of chromeDoc.querySelectorAll('.browserSidebarContainer')) {
-        clearPaneCornerRadii(pane);
+      for (const pane of activeStyledPanes) {
+        if (pane.isConnected) clearPaneCornerRadii(pane);
       }
+      activeStyledPanes.clear();
       return;
     }
 
@@ -123,7 +132,6 @@ var BlendedAddressbarModule = ((options) => {
 
     const tolerance = 1.5;
     const radius = 'var(--blended-addressbar-inner-radius)';
-    const allowTopRadius = tabpanels.getAttribute('zen-split-view') === 'true';
     const sidebarPanelOpen = !!sidebarBox
       && !sidebarBox.hidden
       && sidebarBox.hasAttribute('sidebar-panel-open');
@@ -134,9 +142,17 @@ var BlendedAddressbarModule = ((options) => {
     const paneRects = panes
       .map(pane => ({ pane, rect: pane.getBoundingClientRect() }))
       .filter(item => item.rect.width && item.rect.height);
-    const cornerNeighborRects = Array.from(chromeDoc.querySelectorAll(paneCornerNeighborSelector))
-      .map(pane => ({ pane, rect: pane.getBoundingClientRect() }))
-      .filter(item => item.rect.width && item.rect.height);
+    const currentPanes = new Set(paneRects.map(item => item.pane));
+    for (const pane of activeStyledPanes) {
+      if (!currentPanes.has(pane)) {
+        if (pane.isConnected) clearPaneCornerRadii(pane);
+        activeStyledPanes.delete(pane);
+      }
+    }
+    const cornerNeighborRects = sidebarPanelOpen
+      ? [...paneRects, { pane: sidebarBox, rect: sidebarBox.getBoundingClientRect() }]
+        .filter(item => item.rect.width && item.rect.height)
+      : paneRects;
 
     for (const { pane, rect } of paneRects) {
       const content = pane.querySelector(':scope > .browserContainer');
@@ -167,6 +183,8 @@ var BlendedAddressbarModule = ((options) => {
       setPaneCornerRadius(pane, '--blended-addressbar-split-radius-top-right', allowTopRadius && touchesTop && touchesRight && !sidebarBlocksRightEdge && !hasPaneNeighborAtCorner(cornerNeighborRects, pane, rect, 'top-right', tolerance), radius);
       setPaneCornerRadius(pane, '--blended-addressbar-split-radius-bottom-right', touchesBottom && touchesRight && !sidebarBlocksRightEdge && !hasPaneNeighborAtCorner(cornerNeighborRects, pane, rect, 'bottom-right', tolerance), radius);
       setPaneCornerRadius(pane, '--blended-addressbar-split-radius-bottom-left', touchesBottom && touchesLeft && !sidebarBlocksLeftEdge && !hasPaneNeighborAtCorner(cornerNeighborRects, pane, rect, 'bottom-left', tolerance), radius);
+      activeStyledPanes.add(pane);
+      lastWrittenPaneStyles.set(pane, pane.getAttribute('style') || '');
     }
   }
 
@@ -175,13 +193,44 @@ var BlendedAddressbarModule = ((options) => {
     paneCornerUpdateTimer = setTimeout(updatePaneCornerRadii, 0);
   }
 
+  function isRelevantPaneMutation(records, paneCornerObserverRoot, tabpanels, sidebarBox) {
+    for (const record of records) {
+      const target = record.target;
+      if (!target) continue;
+      if (target.closest?.('.blended-addressbar-pane-bar, .blended-addressbar-pane-highlight')) continue;
+      if (record.type === 'childList') {
+        if (target === tabpanels || target === paneCornerObserverRoot) return true;
+        continue;
+      }
+      const attr = record.attributeName;
+      if (attr === 'zen-split-view' || attr === 'zen-split' || attr === 'is-zen-split'
+        || attr === 'sidebar-panel-open' || attr === 'sidebar-positionend') {
+        return true;
+      }
+      if (target === sidebarBox || target === tabpanels || target === paneCornerObserverRoot) return true;
+      if (target.classList?.contains('browserSidebarContainer')) {
+        if (attr === 'style') {
+          if (tabpanels?.getAttribute('zen-split-view') !== 'true') continue;
+          if ((target.getAttribute('style') || '') === lastWrittenPaneStyles.get(target)) continue;
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
   function observePaneCornerRadii() {
     const tabpanels = chromeDoc.getElementById('tabbrowser-tabpanels');
     if (!tabpanels || typeof MutationObserver === 'undefined') return;
     const paneCornerObserverRoot = chromeDoc.getElementById('tabbrowser-tabbox') || tabpanels;
+    const sidebarBox = chromeDoc.getElementById('sidebar-box');
 
     if (paneCornerMutationObserver) paneCornerMutationObserver.disconnect();
-    paneCornerMutationObserver = new MutationObserver(schedulePaneCornerRadiiUpdate);
+    paneCornerMutationObserver = new MutationObserver(records => {
+      if (isRelevantPaneMutation(records, paneCornerObserverRoot, tabpanels, sidebarBox)) {
+        schedulePaneCornerRadiiUpdate();
+      }
+    });
     paneCornerMutationObserver.observe(paneCornerObserverRoot, {
       attributes: true,
       attributeFilter: ['class', 'style', 'zen-split-view', 'is-zen-split', 'zen-split', 'sidebar-panel-open', 'sidebar-positionend', 'checked'],
@@ -217,6 +266,7 @@ var BlendedAddressbarModule = ((options) => {
     paneCornerUpdateTimer = 0;
     if (paneCornerMutationObserver) paneCornerMutationObserver.disconnect();
     paneCornerMutationObserver = null;
+    activeStyledPanes.clear();
   }
 
   return Object.freeze({

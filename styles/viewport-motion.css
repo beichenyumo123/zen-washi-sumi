@@ -16,7 +16,6 @@
 #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
   transform-origin: center center !important;
   transition: scale 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-              filter 0.48s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
               opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
   scale: 0.972 !important;
@@ -34,11 +33,10 @@
   #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     transition: scale 0.58s cubic-bezier(0.34, 1.56, 0.64, 1),
                 transform 0.58s cubic-bezier(0.34, 1.56, 0.64, 1),
-                opacity 0.42s ease-out,
-                filter 0.42s ease-out !important;
+                opacity 0.42s ease-out !important;
     scale: 0.95 !important;
     opacity: 1;
-    filter: blur(0) !important;
+    filter: none !important;
   }
 
   #tabbrowser-tabpanels > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
@@ -53,8 +51,7 @@
   #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     transition: scale 0.42s cubic-bezier(0.3, 0.6, 0.3, 1.2),
                 transform 0.42s cubic-bezier(0.3, 0.6, 0.3, 1.2),
-                opacity 0.38s ease,
-                filter 0.42s ease !important;
+                opacity 0.38s ease !important;
     scale: 0.978 !important;
     transform: translateY(12px) !important;
     opacity: 1;
@@ -80,8 +77,9 @@
     transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
                 scale 0.38s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-                filter 0.42s ease !important;
+                visibility 0s linear 0.38s !important;
     opacity: 0 !important;
+    visibility: hidden !important;
     scale: 0.972 !important;
     position: absolute !important;
     inset: 0 !important;
@@ -91,9 +89,14 @@
 
   #tabbrowser-tabpanels > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     opacity: 1 !important;
+    visibility: visible !important;
     scale: 1 !important;
     pointer-events: auto !important;
     z-index: 1 !important;
+    transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                scale 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 0s !important;
   }
 }
 
@@ -124,10 +127,108 @@
   }
 }
 
+/* ================= 模式 6: Zoom Out Smooth (方案 A · 纯 GPU 无透底对焦) ================= */
+@media (-moz-pref("zenwashi.tab.switch-animation", 6)) {
+  /* 全程保持 opacity: 1 + scale >= 1，避免 XUL deck 隐藏旧面板时从深色页面透出浅色浏览器底板 */
+  #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    scale: 1.022 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    --zenwashi-veil-filter: none;
+    transition: scale 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.36s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  #tabbrowser-tabpanels > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    scale: 1 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    --zenwashi-veil-filter: none;
+  }
+}
+
+/* ================= 模式 7: Zoom Out Depth (方案 B · 轻景深无透底对焦) ================= */
+@media (-moz-pref("zenwashi.tab.switch-animation", 7)) {
+  #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    scale: 1.022 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    --zenwashi-veil-filter: blur(2.5px);
+    --zenwashi-veil-filter-duration: 0.32s;
+    transition: scale 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  #tabbrowser-tabpanels > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    scale: 1 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    --zenwashi-veil-filter: none;
+  }
+}
+
+/* ================= 模式 8: Washi Breathe (和纸吐纳 · 微幅缩放呼吸) ================= */
+@media (-moz-pref("zenwashi.tab.switch-animation", 8)) {
+  /* 保持 opacity: 1 不透底，并让托底色跟随网页明暗（深色页如抖音切为暗底），杜绝切深色页闪浅底 */
+  #tabbrowser-tabpanels:not([zen-split-view="true"]) {
+    background-color: var(--zenwashi-bg-surface) !important;
+  }
+
+  :root[data-blended-body-mode="dark"] #tabbrowser-tabpanels:not([zen-split-view="true"]) {
+    background-color: #14161A !important;
+  }
+
+  #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    scale: 0.988 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    --zenwashi-veil-filter: none;
+    transition: scale 0.44s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.44s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  #tabbrowser-tabpanels > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    scale: 1 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    --zenwashi-veil-filter: none;
+  }
+}
+
+/* ================= 模式 9: Cloud Float (云卷微浮 · 轻盈上浮呼吸) ================= */
+@media (-moz-pref("zenwashi.tab.switch-animation", 9)) {
+  #tabbrowser-tabpanels:not([zen-split-view="true"]) {
+    background-color: var(--zenwashi-bg-surface) !important;
+  }
+
+  :root[data-blended-body-mode="dark"] #tabbrowser-tabpanels:not([zen-split-view="true"]) {
+    background-color: #14161A !important;
+  }
+
+  #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    scale: 0.992 !important;
+    transform: translateY(7px) !important;
+    opacity: 1 !important;
+    filter: none !important;
+    --zenwashi-veil-filter: none;
+    transition: scale 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.42s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  #tabbrowser-tabpanels > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    scale: 1 !important;
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+    filter: none !important;
+    --zenwashi-veil-filter: none;
+  }
+}
+
 /* ================= 模式 0: No Animation (静态无动效) ================= */
 @media (-moz-pref("zenwashi.tab.switch-animation", 0)) {
+  /* 仅归零标签切换的 scale / opacity，保留 transform 过渡以免打断 §12.3/§12.4 退景与加载还原 */
   #tabbrowser-tabpanels > hbox:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
-    transition: none !important;
+    transition: transform 0.48s var(--zenwashi-ease) !important;
     scale: 1 !important;
     opacity: 1 !important;
     filter: none !important;
@@ -296,9 +397,7 @@
   box-shadow:
     0 20px 48px light-dark(rgba(38, 36, 33, 0.16), rgba(0, 0, 0, 0.72)),
     0 5px 16px light-dark(rgba(38, 36, 33, 0.08), rgba(0, 0, 0, 0.48)) !important;
-  transition:
-    box-shadow 0.36s var(--zenwashi-ease),
-    border-color 0.36s var(--zenwashi-ease) !important;
+  transition: border-color 0.24s var(--zenwashi-ease) !important;
 }
 
 /* Cmd+T / Cmd+L 独立悬浮面板：四角始终对称跟随 zenwashi.urlbar.panel.radius，
@@ -310,7 +409,7 @@
 }
 
 /* 悬浮 Cmd+T 打开时，隐藏顶栏原位留下的空白灰框，让视觉更聚焦于浮层 */
-:root:has(#urlbar[open][zen-floating-urlbar="true"]) #urlbar-container {
+:root[zenwashi-urlbar-floating-open="true"] #urlbar-container {
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
@@ -391,33 +490,16 @@
   padding-block-end: 8px !important;
 }
 
-/* 结果行：圆角档位 + 选中态过渡。
-   注意这里**不能**用 transform 做动效：入场动画带 forwards 填充，
-   动画结束后的 transform 会盖掉普通声明，写在 :hover/[selected] 上的位移是无效的。
-   所以过渡全部落在 background-color 与 box-shadow 上。 */
-.urlbarView-row {
+/* 结果行与内部高亮背景层：统一跟随 zenwashi.urlbar.result-radius 圆角档位。
+   同时移除原先的 :has(~ .urlbarView-row) 兄弟扫描，避免打字刷新候选项时反复重算整列样式。 */
+.urlbarView-row,
+.urlbarView-row-inner {
   border-radius: var(--zenwashi-urlbar-result-radius, 8px) !important;
   corner-shape: var(--zenwashi-corner-shape, round) !important;
-  transition: background-color 0.18s var(--zenwashi-ease) !important;
 }
 
-/* 最后一条可见候选项（含单候选项）：下方两角自动按同心圆角（外圆角 - 8px 留白）
-   放大，避免大圆角面板下只有一条候选项时左下/右下圆角曲率不协调。 */
-#urlbar-results .urlbarView-row:not([hidden]):not(:has(~ .urlbarView-row:not([hidden]))) {
-  --zenwashi-row-bottom-radius: max(
-    var(--zenwashi-urlbar-result-radius, 8px),
-    calc(var(--zenwashi-urlbar-bottom-radius, var(--zenwashi-urlbar-panel-radius, 15px)) - 8px)
-  );
-  border-radius:
-    var(--zenwashi-urlbar-result-radius, 8px) var(--zenwashi-urlbar-result-radius, 8px)
-    var(--zenwashi-row-bottom-radius) var(--zenwashi-row-bottom-radius) !important;
-}
-
-#urlbar[zen-floating-urlbar="true"] #urlbar-results .urlbarView-row:not([hidden]):not(:has(~ .urlbarView-row:not([hidden]))) {
-  --zenwashi-row-bottom-radius: max(
-    var(--zenwashi-urlbar-result-radius, 8px),
-    calc(var(--zenwashi-urlbar-panel-radius, 15px) - 8px)
-  );
+.urlbarView-row {
+  transition: background-color 0.16s var(--zenwashi-ease) !important;
 }
 
 @media (-moz-pref("zenwashi.urlbar.result-radius", "0px")) {
@@ -426,11 +508,20 @@
 @media (-moz-pref("zenwashi.urlbar.result-radius", "4px")) {
   :root { --zenwashi-urlbar-result-radius: 4px; }
 }
+@media (-moz-pref("zenwashi.urlbar.result-radius", "6px")) {
+  :root { --zenwashi-urlbar-result-radius: 6px; }
+}
+@media (-moz-pref("zenwashi.urlbar.result-radius", "10px")) {
+  :root { --zenwashi-urlbar-result-radius: 10px; }
+}
 @media (-moz-pref("zenwashi.urlbar.result-radius", "12px")) {
   :root { --zenwashi-urlbar-result-radius: 12px; }
 }
 @media (-moz-pref("zenwashi.urlbar.result-radius", "16px")) {
   :root { --zenwashi-urlbar-result-radius: 16px; }
+}
+@media (-moz-pref("zenwashi.urlbar.result-radius", "9999px")) {
+  :root { --zenwashi-urlbar-result-radius: 9999px; }
 }
 
 /* 选中候选项：显式锁定内部标题、动作文案、URL 与图标墨色，
@@ -487,8 +578,9 @@
 
 /* ---------------- 12.2 网页合成层硬件加速基底 ---------------- */
 
-browser {
-  transform: translateZ(0);
+/* 仅对当前激活面板内的 <browser> 提升 GPU 合成层，避免为所有后台标签长期占用显存 */
+#tabbrowser-tabpanels > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) browser {
+  --zenwashi-veil-base-transform: translateZ(0);
 }
 
 /* 
@@ -519,8 +611,8 @@ browser {
   /* 外扩补偿：filter: blur() 会把元素边缘平均成透明，露出背后 .browserContainer 的
    * 纯白底色（--zenwashi-bg-surface），形成边框内侧的白色软光晕。
    * 这里把模糊层按模糊半径放大一点，让那圈透明边缘落到 .browserContainer 的
-   * overflow: clip 之外被裁掉。fallback 保留原有的 translateZ(0) 硬件加速基底。 */
-  transform: var(--zenwashi-veil-overscan, translateZ(0)) !important;
+   * overflow: clip 之外被裁掉。仅激活态保留 translateZ(0) 硬件加速基底。 */
+  transform: var(--zenwashi-veil-overscan, var(--zenwashi-veil-base-transform, none)) !important;
   transition: transform var(--zenwashi-veil-transform-duration, 0.48s) cubic-bezier(0.22, 1, 0.36, 1),
               filter    var(--zenwashi-veil-filter-duration, 0.48s) cubic-bezier(0.22, 1, 0.36, 1),
               opacity   var(--zenwashi-veil-opacity-duration, 0.42s) cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -537,7 +629,7 @@ browser {
  * 下面各档位自动失配、平滑还原清晰态。
  * 默认档位 (subtle)：宣纸微敛
  */
-:root:not([zenwashi-loading-timedout="true"]):not([inFullscreen]):not([inDOMFullscreen]):has(.tabbrowser-tab:is([selected], [visuallyselected]):is([busy], [busy="true"])) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+:root[zenwashi-tab-busy="true"]:not([zenwashi-loading-timedout="true"]):not([inFullscreen]):not([inDOMFullscreen]) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
   transform: scale(0.976) !important;
   --zenwashi-veil-filter: blur(7px) brightness(0.90) saturate(0.85);
   --zenwashi-veil-opacity: 0.84;
@@ -553,7 +645,7 @@ browser {
 
 /* 档位 deep：宣纸深敛 (强景深柔焦) */
 @media (-moz-pref("zenwashi.content.loading", "deep")), (-moz-pref("zenwashi.tab.loading-animation", 2)) {
-  :root:not([zenwashi-loading-timedout="true"]):not([inFullscreen]):not([inDOMFullscreen]):has(.tabbrowser-tab:is([selected], [visuallyselected]):is([busy], [busy="true"])) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+  :root[zenwashi-tab-busy="true"]:not([zenwashi-loading-timedout="true"]):not([inFullscreen]):not([inDOMFullscreen]) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     transform: scale(0.958) !important;
     --zenwashi-veil-filter: blur(15px) brightness(0.80) saturate(0.75);
     --zenwashi-veil-opacity: 0.72;
@@ -568,7 +660,7 @@ browser {
 
 /* 档位 ink：水墨未干 (去色水墨还色) */
 @media (-moz-pref("zenwashi.content.loading", "ink")), (-moz-pref("zenwashi.tab.loading-animation", 3)) {
-  :root:not([zenwashi-loading-timedout="true"]):not([inFullscreen]):not([inDOMFullscreen]):has(.tabbrowser-tab:is([selected], [visuallyselected]):is([busy], [busy="true"])) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+  :root[zenwashi-tab-busy="true"]:not([zenwashi-loading-timedout="true"]):not([inFullscreen]):not([inDOMFullscreen]) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     transform: scale(0.976) !important;
     --zenwashi-veil-filter: grayscale(92%) blur(4px) brightness(0.88);
     --zenwashi-veil-opacity: 0.80;
@@ -583,7 +675,7 @@ browser {
 
 /* 档位 off：关闭加载动效 */
 @media (-moz-pref("zenwashi.content.loading", "off")), (-moz-pref("zenwashi.tab.loading-animation", 0)) {
-  :root:not([inFullscreen]):not([inDOMFullscreen]):has(.tabbrowser-tab:is([selected], [visuallyselected]):is([busy], [busy="true"])) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+  :root[zenwashi-tab-busy="true"]:not([inFullscreen]):not([inDOMFullscreen]) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     transform: none !important;
     --zenwashi-veil-filter: none;
     --zenwashi-veil-opacity: 1;
@@ -598,7 +690,7 @@ browser {
 
 /* ---------------- 12.4 地址栏展开时的底层「画卷退景」(zenwashi.urlbar.recede) ---------------- */
 
-:root:not([inFullscreen]):not([inDOMFullscreen]) #browser:has(#urlbar[open]) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+:root[zenwashi-urlbar-open="true"]:not([inFullscreen]):not([inDOMFullscreen]) #browser #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
   transform: scale(0.976) !important;
   --zenwashi-veil-filter: blur(8px) brightness(0.88) saturate(0.85);
   --zenwashi-veil-opacity: 0.88;
@@ -610,8 +702,21 @@ browser {
   transition-delay: 0s !important;
 }
 
+/* 档位 frame：仅四周边框收拢（纯 GPU 缩放，零模糊/零透明度开销） */
+@media (-moz-pref("zenwashi.urlbar.recede", "frame")) {
+  :root[zenwashi-urlbar-open="true"]:not([inFullscreen]):not([inDOMFullscreen]) #browser #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+    transform: scale(0.976) !important;
+    --zenwashi-veil-filter: none;
+    --zenwashi-veil-opacity: 1;
+    --zenwashi-veil-delay: 0s;
+    --zenwashi-veil-overscan: translateZ(0);
+    transition: transform 0.42s var(--zenwashi-ease) !important;
+    transition-delay: 0s !important;
+  }
+}
+
 @media (-moz-pref("zenwashi.urlbar.recede", "off")), (-moz-pref("zenwashi.urlbar.animation", 0)) {
-  :root:not([inFullscreen]):not([inDOMFullscreen]) #browser:has(#urlbar[open]) #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
+  :root[zenwashi-urlbar-open="true"]:not([inFullscreen]):not([inDOMFullscreen]) #browser #tabbrowser-tabpanels:not([zen-split-view="true"]) > hbox.deck-selected:not([zen-split="true"], .zen-glance-background, :has(.zen-glance-background)) {
     transform: none !important;
     --zenwashi-veil-filter: none;
     --zenwashi-veil-opacity: 1;

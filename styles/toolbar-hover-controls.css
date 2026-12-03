@@ -39,14 +39,12 @@
   ) {
     transform-origin: center center;
     opacity: 0 !important;
-    filter: blur(3px) !important;
-    scale: 0.9 !important;
+    scale: 0.92 !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       fill var(--blended-addressbar-color-transition, 0ms linear),
       stroke var(--blended-addressbar-color-transition, 0ms linear),
       opacity var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
-      filter var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
       scale var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay) !important;
   }
 
@@ -58,12 +56,10 @@
     padding-inline: 0 !important;
     margin-inline: 0 !important;
     opacity: 0 !important;
-    filter: blur(3px) !important;
-    scale: 0.9 !important;
+    scale: 0.92 !important;
     pointer-events: none !important;
     transition:
       opacity var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
-      filter var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
       scale var(--zw-toolbar-exhale-duration) var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
       max-width 280ms var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
       padding-inline 280ms var(--zw-toolbar-exhale-ease) var(--zw-toolbar-exhale-delay),
@@ -80,28 +76,24 @@
     > :not(#urlbar-container, .titlebar-buttonbox-container, toolbarspring, toolbarspacer, toolbarseparator, toolbartabstop, [id^="customizableui-special-"]):is(:hover, :focus-within, [open], [open="true"], [aria-expanded="true"]) ~ #urlbar-container
   ) > :not(#urlbar-container, .titlebar-buttonbox-container, toolbarspring, toolbarspacer, toolbarseparator, toolbartabstop, [id^="customizableui-special-"]):has(~ #urlbar-container) {
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       fill var(--blended-addressbar-color-transition, 0ms linear),
       stroke var(--blended-addressbar-color-transition, 0ms linear),
       opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
-      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
       scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms !important;
   }
 
   /* 区 B：地址栏复制链接按钮（🔗 #zen-copy-url-button，原位独立触发） */
   :root:not([zen-single-toolbar="true"]):not([customizing]) #urlbar:not([zen-floating-urlbar="true"]) .urlbar-input-container > #zen-copy-url-button:is(:hover, :focus-within, [open], [open="true"]) {
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       fill var(--blended-addressbar-color-transition, 0ms linear),
       stroke var(--blended-addressbar-color-transition, 0ms linear),
       opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
-      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
       scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms !important;
   }
 
@@ -140,14 +132,12 @@
     .urlbar-go-button
   ) {
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       fill var(--blended-addressbar-color-transition, 0ms linear),
       stroke var(--blended-addressbar-color-transition, 0ms linear),
       opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
-      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
       scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms !important;
   }
 
@@ -179,12 +169,10 @@
     padding-inline: 7px !important;
     margin-inline: 6px !important;
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     pointer-events: auto !important;
     transition:
       opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
-      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
       scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
       max-width 280ms var(--zw-toolbar-inhale-ease) 0ms,
       padding-inline 280ms var(--zw-toolbar-inhale-ease) 0ms,
@@ -204,14 +192,12 @@
     #unified-extensions-button
   ) {
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       fill var(--blended-addressbar-color-transition, 0ms linear),
       stroke var(--blended-addressbar-color-transition, 0ms linear),
       opacity var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
-      filter var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms,
       scale var(--zw-toolbar-inhale-duration) var(--zw-toolbar-inhale-ease) 0ms !important;
   }
 
@@ -222,28 +208,24 @@
   /* 加载中的停止叉号（#stop-button 激活时单独显现，不顺带点亮前进/后退） */
   :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar-customization-target > #stop-reload-button:has(> #stop-button:not([hidden]):not([collapsed="true"]):not([disabled="true"])) {
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       fill var(--blended-addressbar-color-transition, 0ms linear),
       stroke var(--blended-addressbar-color-transition, 0ms linear),
       opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
-      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
       scale 220ms var(--zw-toolbar-inhale-ease) 0ms !important;
   }
 
   /* 下载进度或完成/警告提示状态直接可见 */
   :root:not([zen-single-toolbar="true"]):not([customizing]) #nav-bar-customization-target > #downloads-button:is([attention], [progress]) {
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       fill var(--blended-addressbar-color-transition, 0ms linear),
       stroke var(--blended-addressbar-color-transition, 0ms linear),
       opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
-      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
       scale 220ms var(--zw-toolbar-inhale-ease) 0ms !important;
   }
 
@@ -260,14 +242,12 @@
     :has(.blocked-permission-icon[showing])
   ) {
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       fill var(--blended-addressbar-color-transition, 0ms linear),
       stroke var(--blended-addressbar-color-transition, 0ms linear),
       opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
-      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
       scale 220ms var(--zw-toolbar-inhale-ease) 0ms !important;
   }
 
@@ -287,14 +267,12 @@
     #identity-permission-box
   ) {
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       fill var(--blended-addressbar-color-transition, 0ms linear),
       stroke var(--blended-addressbar-color-transition, 0ms linear),
       opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
-      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
       scale 220ms var(--zw-toolbar-inhale-ease) 0ms !important;
   }
 
@@ -303,12 +281,10 @@
     padding-inline: 7px !important;
     margin-inline: 6px !important;
     opacity: 1 !important;
-    filter: blur(0px) !important;
     scale: 1 !important;
     pointer-events: auto !important;
     transition:
       opacity 220ms var(--zw-toolbar-inhale-ease) 0ms,
-      filter 220ms var(--zw-toolbar-inhale-ease) 0ms,
       scale 220ms var(--zw-toolbar-inhale-ease) 0ms,
       max-width 240ms var(--zw-toolbar-inhale-ease) 0ms,
       padding-inline 240ms var(--zw-toolbar-inhale-ease) 0ms,

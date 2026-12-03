@@ -128,7 +128,7 @@ def render_pdf_accents_block(accents: dict[str, dict[str, str]]) -> str:
         pdf_tint = retint_rgba(vals["--zenwashi-accent-tint"], "0.18", "0.26")
         lines.extend([
             f'  @media (-moz-pref("zenwashi.accent", "{name}")) {{',
-            '    :root:has(link[href^="resource://pdf.js"]) {',
+            '    :root:has(> head > link[href^="resource://pdf.js"]) {',
             f"      --zenwashi-pdf-accent: {vals['--zenwashi-accent']};",
             f"      --zenwashi-pdf-accent-tint: {pdf_tint};",
             "    }",
@@ -148,7 +148,7 @@ def check_pdf_shared_palettes(
 
     # Check default washi block in pdf-viewer.css
     washi_match = re.search(
-        r'/\*\s*\[方案 A\].*?\*/\s*:root:has\(link\[href\^="resource://pdf\.js"\]\)\s*\{(.*?)\n  \}',
+        r'/\*\s*\[方案 A\].*?\*/\s*:root:has\((?:>\s*head\s*>\s*)?link\[href\^="resource://pdf\.js"\]\)\s*\{(.*?)\n  \}',
         pdf_text,
         re.S,
     )

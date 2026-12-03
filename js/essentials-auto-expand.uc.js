@@ -36,6 +36,9 @@
   let lastFrameTime = 0;
   let syncRafId = 0;
   let installed = false;
+  let hoverModeCached = "1row";
+  let reducedMotionMatched = false;
+  let reducedMotionMedia = null;
 
   // ---- 小工具 -------------------------------------------------------------
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -58,7 +61,7 @@
     }
   }
 
-  function getHoverMode() {
+  function readHoverModePref() {
     try {
       return Services.prefs.getStringPref(PREF, "1row");
     } catch {
@@ -66,15 +69,27 @@
     }
   }
 
-  function reducedMotion() {
+  function getHoverMode() {
+    return hoverModeCached;
+  }
+
+  function initMediaAndPrefCaches() {
+    hoverModeCached = readHoverModePref();
     try {
-      return (
-        win.gReduceMotion === true ||
-        win.matchMedia("(prefers-reduced-motion: reduce)").matches
-      );
+      reducedMotionMedia = win.matchMedia("(prefers-reduced-motion: reduce)");
+      reducedMotionMatched = reducedMotionMedia?.matches === true;
+      reducedMotionMedia?.addEventListener?.("change", onReducedMotionChange);
     } catch {
-      return false;
+      reducedMotionMatched = false;
     }
+  }
+
+  function onReducedMotionChange(event) {
+    reducedMotionMatched = event.matches === true;
+  }
+
+  function reducedMotion() {
+    return win.gReduceMotion === true || reducedMotionMatched;
   }
 
   function isSidebarExpanded() {
@@ -216,6 +231,9 @@
     clearStyle(entry.visual.style, "transform");
     clearStyle(entry.visual.style, "will-change");
     clearStyle(entry.tab.style, "pointer-events");
+    entry.lastOp = "";
+    entry.lastTf = "";
+    entry.lastPe = "";
   }
 
   function releaseContainer(state) {
@@ -228,6 +246,8 @@
     clearStyle(el.style, "max-height");
     clearStyle(el.style, "overflow");
     clearStyle(el.style, "will-change");
+    state.lastHeightCss = "";
+    state.lastOverflow = "";
     for (const tab of el.querySelectorAll(".tabbrowser-tab")) {
       const visual = tab.querySelector(".tab-stack") || tab;
       clearStyle(visual.style, "opacity");
@@ -244,15 +264,16 @@
 
   function applyFrame(state, height, reduce) {
     const { el, metrics } = state;
-    const { collapsedHeight, expandedHeight, visibleEntries, hiddenRows } = metrics;
+    const { collapsedHeight, expandedHeight, hiddenRows } = metrics;
     const hPx = `${height.toFixed(2)}px`;
 
-    setStyle(el.style, "height", hPx);
-    setStyle(el.style, "max-height", hPx);
-    setStyle(el.style, "overflow", "hidden");
-
-    for (const entry of visibleEntries) {
-      clearTabReveal(entry);
+    if (state.lastHeightCss !== hPx) {
+      state.lastHeightCss = hPx;
+      el.style.setProperty("height", hPx, "important");
+    }
+    if (state.lastOverflow !== "hidden") {
+      state.lastOverflow = "hidden";
+      el.style.setProperty("overflow", "hidden", "important");
     }
 
     const span = Math.max(1, expandedHeight - collapsedHeight);
@@ -269,19 +290,34 @@
 
       for (const entry of hiddenRows[i].entries) {
         if (reduce) {
-          setStyle(entry.visual.style, "opacity", t > 0.5 ? "1" : "0");
-          clearStyle(entry.visual.style, "transform");
+          const op = t > 0.5 ? "1" : "0";
+          if (entry.lastOp !== op) {
+            entry.lastOp = op;
+            entry.visual.style.setProperty("opacity", op, "important");
+          }
+          if (entry.lastTf) {
+            entry.lastTf = "";
+            clearStyle(entry.visual.style, "transform");
+          }
         } else {
-          setStyle(entry.visual.style, "opacity", opacity.toFixed(3));
-          setStyle(
-            entry.visual.style,
-            "transform",
-            `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`
-          );
+          const op = opacity.toFixed(3);
+          const tf = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+          if (entry.lastOp !== op) {
+            entry.lastOp = op;
+            entry.visual.style.setProperty("opacity", op, "important");
+          }
+          if (entry.lastTf !== tf) {
+            entry.lastTf = tf;
+            entry.visual.style.setProperty("transform", tf, "important");
+          }
         }
         if (hiddenPointer) {
-          setStyle(entry.tab.style, "pointer-events", "none");
-        } else {
+          if (entry.lastPe !== "none") {
+            entry.lastPe = "none";
+            entry.tab.style.setProperty("pointer-events", "none", "important");
+          }
+        } else if (entry.lastPe) {
+          entry.lastPe = "";
           clearStyle(entry.tab.style, "pointer-events");
         }
       }
@@ -293,11 +329,13 @@
     state.animating = false;
     state.velocity = 0;
     clearStyle(el.style, "will-change");
+    clearStyle(el.style, "max-height");
 
     if (wantExpanded) {
       clearStyle(el.style, "height");
-      clearStyle(el.style, "max-height");
       clearStyle(el.style, "overflow");
+      state.lastHeightCss = "";
+      state.lastOverflow = "";
       for (const entry of metrics.visibleEntries) {
         clearTabReveal(entry);
       }
@@ -311,6 +349,9 @@
       return;
     }
 
+    for (const entry of metrics.visibleEntries) {
+      clearTabReveal(entry);
+    }
     applyFrame(state, metrics.collapsedHeight, reducedMotion());
     for (const row of metrics.hiddenRows) {
       for (const entry of row.entries) {
@@ -438,7 +479,11 @@
 
     state.settledExpanded = false;
     state.animating = true;
+    clearStyle(el.style, "max-height");
     setStyle(el.style, "will-change", "height");
+    for (const entry of metrics.visibleEntries) {
+      clearTabReveal(entry);
+    }
     for (const row of metrics.hiddenRows) {
       for (const entry of row.entries) {
         setStyle(entry.visual.style, "will-change", "transform, opacity");
@@ -552,14 +597,12 @@
     const resizeObserver = new win.ResizeObserver(entries => {
       const entry = entries[0];
       const w = entry?.contentRect?.width ?? container.getBoundingClientRect().width;
-      // 忽略我们自己弹簧改变高度引起的 ResizeObserver 回调，彻底杜绝动画期间的布局抖动
-      if (state.animating && Math.abs(w - state.lastWidth) <= 0.5) {
+      // 忽略我们自己弹簧改变/恢复高度引起的 ResizeObserver 回调，仅宽度变化时重测行布局
+      if (state.metrics && Math.abs(w - state.lastWidth) <= 0.5) {
         return;
       }
-      if (Math.abs(w - state.lastWidth) > 0.5 || !state.animating) {
-        state.lastWidth = w;
-        scheduleSync();
-      }
+      state.lastWidth = w;
+      scheduleSync();
     });
 
     const mutationObserver = new win.MutationObserver(() => {
@@ -690,6 +733,7 @@
 
   const prefObserver = {
     observe() {
+      hoverModeCached = readHoverModePref();
       scheduleSync();
     },
   };
@@ -722,13 +766,29 @@
 
   function onTabSelect() {
     // 切换标签页时立即响应（0ms 延迟），若切走且未悬停则马上收起
+    let missingMetrics = false;
     for (const state of states.values()) {
       if (state.leaveTimer) {
         win.clearTimeout(state.leaveTimer);
         state.leaveTimer = 0;
       }
+      if (!state.metrics) {
+        missingMetrics = true;
+      }
     }
-    scheduleSync();
+    if (getHoverMode() === "off" || !isSidebarExpanded()) {
+      syncSelectedHiddenAttr();
+      return;
+    }
+    if (missingMetrics || states.size === 0) {
+      scheduleSync();
+      return;
+    }
+    const selectedTab = win.gBrowser?.selectedTab;
+    syncSelectedHiddenAttr();
+    for (const state of states.values()) {
+      driveState(state, shouldExpandState(state, selectedTab));
+    }
   }
 
   function install() {
@@ -741,6 +801,7 @@
     }
 
     installed = true;
+    initMediaAndPrefCaches();
     root.setAttribute(ATTR_SPRING, "true");
     syncAll();
 
@@ -778,6 +839,9 @@
     win.removeEventListener("ZenWorkspacesSwitched", scheduleSync);
     win.document.removeEventListener("popupshown", onPopupShown, true);
     win.document.removeEventListener("popuphidden", onPopupHidden, true);
+    try {
+      reducedMotionMedia?.removeEventListener?.("change", onReducedMotionChange);
+    } catch {}
     try {
       Services.prefs.removeObserver(PREF, prefObserver);
     } catch {}

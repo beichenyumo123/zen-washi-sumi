@@ -104,14 +104,14 @@
 }
 
 /* ---------------- 6.2 选中态（纯净和纸胶囊 + 轻量实体回弹） ---------------- */
+/* 0% 从微压态起跳而非从 scale(1) 二次下压，避免与 :active 释放交接时产生二次抽动 */
 @keyframes zenwashiTabSelect {
-  0%   { transform: scale(1) translateY(0); }
-  22%  { transform: scale(0.965) translateY(0.5px); }
+  0%   { transform: scale(0.968) translateY(0.5px); }
   100% { transform: scale(1) translateY(0); }
 }
 
 .tabbrowser-tab:not([zen-essential="true"]):not(.zen-essentials-container tab):is([selected="true"], [selected], [visuallyselected]) > .tab-stack {
-  animation: zenwashiTabSelect 0.24s var(--zenwashi-ease) 1;
+  animation: zenwashiTabSelect 0.22s var(--zenwashi-ease) 1;
 }
 
 .tabbrowser-tab:not([zen-essential="true"]):not(.zen-essentials-container tab):is([selected="true"], [selected], [visuallyselected]) .tab-background {

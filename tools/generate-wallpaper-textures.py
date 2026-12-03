@@ -418,7 +418,7 @@ def build_pdf_wallpaper_css(grain_bytes: bytes, patterns: dict[str, str]) -> str
         svg_b64 = base64.b64encode(svg_text.encode("utf-8")).decode("ascii")
         pattern_vars.append(
             f'@media (-moz-pref("zenwashi.wallpaper.pattern", "{name}")) {{\n'
-            f'  :root:has(link[href^="resource://pdf.js"]) {{\n'
+            f'  :root:has(> head > link[href^="resource://pdf.js"]) {{\n'
             f'    --zenwashi-pdf-pattern-url: url("data:image/svg+xml;base64,{svg_b64}");\n'
             f'  }}\n'
             f'}}'
@@ -438,7 +438,7 @@ def build_pdf_wallpaper_css(grain_bytes: bytes, patterns: dict[str, str]) -> str
    严格保持单层 @media（不嵌套 @media），确保 Sine 切档即时热生效。
    ============================================================================= */
 
-:root:has(link[href^="resource://pdf.js"]) {{
+:root:has(> head > link[href^="resource://pdf.js"]) {{
   --zenwashi-pdf-wallpaper-ink: var(--zenwashi-pdf-fg);
   --zenwashi-pdf-pattern-url: none;
   --zenwashi-pdf-pattern-opacity: 0.11;
@@ -446,20 +446,20 @@ def build_pdf_wallpaper_css(grain_bytes: bytes, patterns: dict[str, str]) -> str
 }}
 
 @media (prefers-color-scheme: dark) {{
-  :root:has(link[href^="resource://pdf.js"]) {{
+  :root:has(> head > link[href^="resource://pdf.js"]) {{
     --zenwashi-pdf-pattern-opacity: 0.09;
   }}
 }}
 
 /* 颗粒质感强度 (zenwashi.wallpaper.grain) */
 @media (-moz-pref("zenwashi.wallpaper.grain", "subtle")) {{
-  :root:has(link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-grain-opacity: 0.045; }}
+  :root:has(> head > link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-grain-opacity: 0.045; }}
 }}
 @media (-moz-pref("zenwashi.wallpaper.grain", "standard")) {{
-  :root:has(link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-grain-opacity: 0.07; }}
+  :root:has(> head > link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-grain-opacity: 0.07; }}
 }}
 @media (-moz-pref("zenwashi.wallpaper.grain", "rough")) {{
-  :root:has(link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-grain-opacity: 0.13; }}
+  :root:has(> head > link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-grain-opacity: 0.13; }}
 }}
 
 /* 印花图案集 (zenwashi.wallpaper.pattern) */
@@ -467,27 +467,27 @@ def build_pdf_wallpaper_css(grain_bytes: bytes, patterns: dict[str, str]) -> str
 
 /* 印花显色强度 (zenwashi.wallpaper.strength) */
 @media (-moz-pref("zenwashi.wallpaper.strength", "subtle")) {{
-  :root:has(link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.055; }}
+  :root:has(> head > link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.055; }}
 }}
 @media (-moz-pref("zenwashi.wallpaper.strength", "subtle")) and (prefers-color-scheme: dark) {{
-  :root:has(link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.045; }}
+  :root:has(> head > link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.045; }}
 }}
 @media (-moz-pref("zenwashi.wallpaper.strength", "standard")) {{
-  :root:has(link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.11; }}
+  :root:has(> head > link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.11; }}
 }}
 @media (-moz-pref("zenwashi.wallpaper.strength", "standard")) and (prefers-color-scheme: dark) {{
-  :root:has(link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.09; }}
+  :root:has(> head > link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.09; }}
 }}
 @media (-moz-pref("zenwashi.wallpaper.strength", "vivid")) {{
-  :root:has(link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.17; }}
+  :root:has(> head > link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.17; }}
 }}
 @media (-moz-pref("zenwashi.wallpaper.strength", "vivid")) and (prefers-color-scheme: dark) {{
-  :root:has(link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.14; }}
+  :root:has(> head > link[href^="resource://pdf.js"]) {{ --zenwashi-pdf-pattern-opacity: 0.14; }}
 }}
 
 /* 印花墨色来源 (zenwashi.wallpaper.tint) */
 @media (-moz-pref("zenwashi.wallpaper.tint", "accent")) {{
-  :root:has(link[href^="resource://pdf.js"]) {{
+  :root:has(> head > link[href^="resource://pdf.js"]) {{
     --zenwashi-pdf-wallpaper-ink: var(--zenwashi-pdf-accent);
   }}
 }}
@@ -500,12 +500,12 @@ def build_pdf_wallpaper_css(grain_bytes: bytes, patterns: dict[str, str]) -> str
        (-moz-pref("zenwashi.wallpaper.grain", "subtle")),
        (-moz-pref("zenwashi.wallpaper.grain", "standard")),
        (-moz-pref("zenwashi.wallpaper.grain", "rough")) {{
-  :root:has(link[href^="resource://pdf.js"]) #outerContainer:not(.presentationMode) {{
+  :root:has(> head > link[href^="resource://pdf.js"]) #outerContainer:not(.presentationMode) {{
     position: relative !important;
     isolation: isolate !important;
   }}
 
-  :root:has(link[href^="resource://pdf.js"]) #outerContainer:not(.presentationMode) :is(#mainContainer, #viewerContainer, #viewer) {{
+  :root:has(> head > link[href^="resource://pdf.js"]) #outerContainer:not(.presentationMode) :is(#mainContainer, #viewerContainer, #viewer) {{
     background-color: transparent !important;
     background-image: none !important;
   }}
@@ -516,7 +516,7 @@ def build_pdf_wallpaper_css(grain_bytes: bytes, patterns: dict[str, str]) -> str
        (-moz-pref("zenwashi.wallpaper.pattern", "browser")),
        (-moz-pref("zenwashi.wallpaper.pattern", "life")),
        (-moz-pref("zenwashi.wallpaper.pattern", "halloween")) {{
-  :root:has(link[href^="resource://pdf.js"]) #outerContainer:not(.presentationMode)::before {{
+  :root:has(> head > link[href^="resource://pdf.js"]) #outerContainer:not(.presentationMode)::before {{
     content: "" !important;
     position: fixed !important;
     inset: 0 !important;
@@ -536,7 +536,7 @@ def build_pdf_wallpaper_css(grain_bytes: bytes, patterns: dict[str, str]) -> str
 @media (-moz-pref("zenwashi.wallpaper.grain", "subtle")),
        (-moz-pref("zenwashi.wallpaper.grain", "standard")),
        (-moz-pref("zenwashi.wallpaper.grain", "rough")) {{
-  :root:has(link[href^="resource://pdf.js"]) #outerContainer:not(.presentationMode)::after {{
+  :root:has(> head > link[href^="resource://pdf.js"]) #outerContainer:not(.presentationMode)::after {{
     content: "" !important;
     position: fixed !important;
     inset: 0 !important;
@@ -555,8 +555,8 @@ def build_pdf_wallpaper_css(grain_bytes: bytes, patterns: dict[str, str]) -> str
 @media (-moz-pref("zenwashi.pdf.enabled", false)),
        (-moz-pref("zenwashi.pdf.wallpaper", false)),
        (forced-colors: active) {{
-  :root:has(link[href^="resource://pdf.js"]) #outerContainer::before,
-  :root:has(link[href^="resource://pdf.js"]) #outerContainer::after {{
+  :root:has(> head > link[href^="resource://pdf.js"]) #outerContainer::before,
+  :root:has(> head > link[href^="resource://pdf.js"]) #outerContainer::after {{
     content: none !important;
     display: none !important;
   }}

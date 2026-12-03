@@ -258,6 +258,151 @@
   }
 }
 
+/* [方案 I] 藤紫雾雨 (Wisteria Mist) · 低饱和烟紫灰 + 暮夜紫檀 */
+@media (-moz-pref("zenwashi.palette", "wisteria-mist")) {
+  :root {
+    --zenwashi-bg-base: light-dark(#D6D1E0, #191722) !important;
+    --zenwashi-bg-surface: light-dark(#F8F7FA, #232030) !important;
+    --zenwashi-bg-urlbar: light-dark(#F8F7FA, #232030) !important;
+    --zenwashi-tab-selected-bg: light-dark(#F8F7FA, #302C42) !important;
+    --zenwashi-tab-selected-border: light-dark(rgba(42, 37, 53, 0.14), rgba(228, 224, 238, 0.14)) !important;
+    --zenwashi-tab-selected-shadow: 0 2px 6px light-dark(rgba(42, 37, 53, 0.09), rgba(0, 0, 0, 0.45)) !important;
+    --zenwashi-tab-hover-bg: light-dark(rgba(42, 37, 53, 0.055), rgba(228, 224, 238, 0.07)) !important;
+    --zenwashi-border-subtle: light-dark(rgba(42, 37, 53, 0.11), rgba(228, 224, 238, 0.10)) !important;
+    --zenwashi-border-distinct: light-dark(rgba(42, 37, 53, 0.19), rgba(228, 224, 238, 0.16)) !important;
+    --zenwashi-fg-primary: light-dark(#2A2535, #E4E0EE) !important;
+    --zenwashi-fg-secondary: light-dark(#58506B, #A49CB8) !important;
+    --zenwashi-fg-muted: light-dark(#817894, #706884) !important;
+    --zenwashi-accent: light-dark(#6E5892, #A892CE) !important;
+    --zenwashi-accent-tint: light-dark(rgba(110, 88, 146, 0.16), rgba(168, 146, 206, 0.22)) !important;
+
+    /* Essentials (藤紫雾雨微卡片) */
+    --zenwashi-essentials-card-bg: light-dark(#E2DEE9, rgba(255, 255, 255, 0.06)) !important;
+    --zenwashi-essentials-card-hover-bg: light-dark(#F8F7FA, #302C42) !important;
+    --zenwashi-essentials-card-selected-bg: light-dark(#F8F7FA, #302C42) !important;
+    --zenwashi-essentials-card-border: light-dark(rgba(42, 37, 53, 0.14), rgba(228, 224, 238, 0.14)) !important;
+    --zenwashi-essentials-card-shadow:
+      0 1.5px 0 light-dark(rgba(42, 37, 53, 0.12), rgba(0, 0, 0, 0.50)),
+      0 2px 5px light-dark(rgba(42, 37, 53, 0.05), rgba(0, 0, 0, 0.30)) !important;
+  }
+}
+
+/* [方案 J] 焙茶拿铁 (Hojicha Latte) · 焦糖燕麦奶 + 烘焙深棕 */
+@media (-moz-pref("zenwashi.palette", "hojicha-latte")) {
+  :root {
+    --zenwashi-bg-base: light-dark(#DDD3C5, #1C1815) !important;
+    --zenwashi-bg-surface: light-dark(#FAF7F2, #27211C) !important;
+    --zenwashi-bg-urlbar: light-dark(#FAF7F2, #27211C) !important;
+    --zenwashi-tab-selected-bg: light-dark(#FAF7F2, #362E27) !important;
+    --zenwashi-tab-selected-border: light-dark(rgba(43, 35, 29, 0.14), rgba(234, 226, 216, 0.14)) !important;
+    --zenwashi-tab-selected-shadow: 0 2px 6px light-dark(rgba(43, 35, 29, 0.09), rgba(0, 0, 0, 0.45)) !important;
+    --zenwashi-tab-hover-bg: light-dark(rgba(43, 35, 29, 0.055), rgba(234, 226, 216, 0.07)) !important;
+    --zenwashi-border-subtle: light-dark(rgba(43, 35, 29, 0.11), rgba(234, 226, 216, 0.10)) !important;
+    --zenwashi-border-distinct: light-dark(rgba(43, 35, 29, 0.19), rgba(234, 226, 216, 0.16)) !important;
+    --zenwashi-fg-primary: light-dark(#2B231D, #EAE2D8) !important;
+    --zenwashi-fg-secondary: light-dark(#635549, #B0A395) !important;
+    --zenwashi-fg-muted: light-dark(#8F8072, #7A6E62) !important;
+    --zenwashi-accent: light-dark(#9A6838, #D09E66) !important;
+    --zenwashi-accent-tint: light-dark(rgba(154, 104, 56, 0.16), rgba(208, 158, 102, 0.22)) !important;
+
+    /* Essentials (焙茶拿铁微卡片) */
+    --zenwashi-essentials-card-bg: light-dark(#E7DFD3, rgba(255, 255, 255, 0.06)) !important;
+    --zenwashi-essentials-card-hover-bg: light-dark(#FAF7F2, #362E27) !important;
+    --zenwashi-essentials-card-selected-bg: light-dark(#FAF7F2, #362E27) !important;
+    --zenwashi-essentials-card-border: light-dark(rgba(43, 35, 29, 0.14), rgba(234, 226, 216, 0.14)) !important;
+    --zenwashi-essentials-card-shadow:
+      0 1.5px 0 light-dark(rgba(43, 35, 29, 0.12), rgba(0, 0, 0, 0.50)),
+      0 2px 5px light-dark(rgba(43, 35, 29, 0.05), rgba(0, 0, 0, 0.30)) !important;
+  }
+}
+
+/* [方案 K] 海盐苏打 (Sea Salt Soda) · 雾冰蓝青 + 深海潜墨 */
+@media (-moz-pref("zenwashi.palette", "sea-salt-soda")) {
+  :root {
+    --zenwashi-bg-base: light-dark(#CDE0E6, #141E22) !important;
+    --zenwashi-bg-surface: light-dark(#F6FAFA, #1D2B31) !important;
+    --zenwashi-bg-urlbar: light-dark(#F6FAFA, #1D2B31) !important;
+    --zenwashi-tab-selected-bg: light-dark(#F6FAFA, #283B43) !important;
+    --zenwashi-tab-selected-border: light-dark(rgba(31, 45, 51, 0.14), rgba(220, 233, 237, 0.14)) !important;
+    --zenwashi-tab-selected-shadow: 0 2px 6px light-dark(rgba(31, 45, 51, 0.09), rgba(0, 0, 0, 0.45)) !important;
+    --zenwashi-tab-hover-bg: light-dark(rgba(31, 45, 51, 0.055), rgba(220, 233, 237, 0.07)) !important;
+    --zenwashi-border-subtle: light-dark(rgba(31, 45, 51, 0.11), rgba(220, 233, 237, 0.10)) !important;
+    --zenwashi-border-distinct: light-dark(rgba(31, 45, 51, 0.19), rgba(220, 233, 237, 0.16)) !important;
+    --zenwashi-fg-primary: light-dark(#1F2D33, #DCE9ED) !important;
+    --zenwashi-fg-secondary: light-dark(#4B626B, #98B2BC) !important;
+    --zenwashi-fg-muted: light-dark(#768D96, #657F8A) !important;
+    --zenwashi-accent: light-dark(#2D7085, #62B2C9) !important;
+    --zenwashi-accent-tint: light-dark(rgba(45, 112, 133, 0.16), rgba(98, 178, 201, 0.22)) !important;
+
+    /* Essentials (海盐苏打微卡片) */
+    --zenwashi-essentials-card-bg: light-dark(#DBE9ED, rgba(255, 255, 255, 0.06)) !important;
+    --zenwashi-essentials-card-hover-bg: light-dark(#F6FAFA, #283B43) !important;
+    --zenwashi-essentials-card-selected-bg: light-dark(#F6FAFA, #283B43) !important;
+    --zenwashi-essentials-card-border: light-dark(rgba(31, 45, 51, 0.14), rgba(220, 233, 237, 0.14)) !important;
+    --zenwashi-essentials-card-shadow:
+      0 1.5px 0 light-dark(rgba(31, 45, 51, 0.12), rgba(0, 0, 0, 0.50)),
+      0 2px 5px light-dark(rgba(31, 45, 51, 0.05), rgba(0, 0, 0, 0.30)) !important;
+  }
+}
+
+/* [方案 L] 银杏秋笺 (Ginkgo Paper) · 浅杏道林纸 + 墨金松烟 */
+@media (-moz-pref("zenwashi.palette", "ginkgo-paper")) {
+  :root {
+    --zenwashi-bg-base: light-dark(#E8E1C8, #1B1A14) !important;
+    --zenwashi-bg-surface: light-dark(#FCFBF5, #26241C) !important;
+    --zenwashi-bg-urlbar: light-dark(#FCFBF5, #26241C) !important;
+    --zenwashi-tab-selected-bg: light-dark(#FCFBF5, #343126) !important;
+    --zenwashi-tab-selected-border: light-dark(rgba(44, 40, 30, 0.14), rgba(234, 229, 213, 0.14)) !important;
+    --zenwashi-tab-selected-shadow: 0 2px 6px light-dark(rgba(44, 40, 30, 0.08), rgba(0, 0, 0, 0.45)) !important;
+    --zenwashi-tab-hover-bg: light-dark(rgba(44, 40, 30, 0.055), rgba(234, 229, 213, 0.07)) !important;
+    --zenwashi-border-subtle: light-dark(rgba(44, 40, 30, 0.11), rgba(234, 229, 213, 0.10)) !important;
+    --zenwashi-border-distinct: light-dark(rgba(44, 40, 30, 0.19), rgba(234, 229, 213, 0.16)) !important;
+    --zenwashi-fg-primary: light-dark(#2C281E, #EAE5D5) !important;
+    --zenwashi-fg-secondary: light-dark(#635C4A, #AEA691) !important;
+    --zenwashi-fg-muted: light-dark(#8F8773, #78715F) !important;
+    --zenwashi-accent: light-dark(#9E7420, #D6AE52) !important;
+    --zenwashi-accent-tint: light-dark(rgba(158, 116, 32, 0.16), rgba(214, 174, 82, 0.22)) !important;
+
+    /* Essentials (银杏秋笺微卡片) */
+    --zenwashi-essentials-card-bg: light-dark(#EFEAD6, rgba(255, 255, 255, 0.06)) !important;
+    --zenwashi-essentials-card-hover-bg: light-dark(#FCFBF5, #343126) !important;
+    --zenwashi-essentials-card-selected-bg: light-dark(#FCFBF5, #343126) !important;
+    --zenwashi-essentials-card-border: light-dark(rgba(44, 40, 30, 0.14), rgba(234, 229, 213, 0.14)) !important;
+    --zenwashi-essentials-card-shadow:
+      0 1.5px 0 light-dark(rgba(44, 40, 30, 0.12), rgba(0, 0, 0, 0.50)),
+      0 2px 5px light-dark(rgba(44, 40, 30, 0.05), rgba(0, 0, 0, 0.30)) !important;
+  }
+}
+
+/* [方案 M] 白桃乌龙 (White Peach Oolong) · 烟粉杏桃 + 暗梅乌木 */
+@media (-moz-pref("zenwashi.palette", "white-peach-oolong")) {
+  :root {
+    --zenwashi-bg-base: light-dark(#E4D4D2, #1F1819) !important;
+    --zenwashi-bg-surface: light-dark(#FBF8F7, #2B2123) !important;
+    --zenwashi-bg-urlbar: light-dark(#FBF8F7, #2B2123) !important;
+    --zenwashi-tab-selected-bg: light-dark(#FBF8F7, #3B2E30) !important;
+    --zenwashi-tab-selected-border: light-dark(rgba(47, 35, 37, 0.14), rgba(237, 225, 226, 0.14)) !important;
+    --zenwashi-tab-selected-shadow: 0 2px 6px light-dark(rgba(47, 35, 37, 0.09), rgba(0, 0, 0, 0.45)) !important;
+    --zenwashi-tab-hover-bg: light-dark(rgba(47, 35, 37, 0.055), rgba(237, 225, 226, 0.07)) !important;
+    --zenwashi-border-subtle: light-dark(rgba(47, 35, 37, 0.11), rgba(237, 225, 226, 0.10)) !important;
+    --zenwashi-border-distinct: light-dark(rgba(47, 35, 37, 0.19), rgba(237, 225, 226, 0.16)) !important;
+    --zenwashi-fg-primary: light-dark(#2F2325, #EDE1E2) !important;
+    --zenwashi-fg-secondary: light-dark(#695458, #B59FA3) !important;
+    --zenwashi-fg-muted: light-dark(#947F83, #7D6A6E) !important;
+    --zenwashi-accent: light-dark(#A35866, #D48A97) !important;
+    --zenwashi-accent-tint: light-dark(rgba(163, 88, 102, 0.16), rgba(212, 138, 151, 0.22)) !important;
+
+    /* Essentials (白桃乌龙微卡片) */
+    --zenwashi-essentials-card-bg: light-dark(#ECE0DE, rgba(255, 255, 255, 0.06)) !important;
+    --zenwashi-essentials-card-hover-bg: light-dark(#FBF8F7, #3B2E30) !important;
+    --zenwashi-essentials-card-selected-bg: light-dark(#FBF8F7, #3B2E30) !important;
+    --zenwashi-essentials-card-border: light-dark(rgba(47, 35, 37, 0.14), rgba(237, 225, 226, 0.14)) !important;
+    --zenwashi-essentials-card-shadow:
+      0 1.5px 0 light-dark(rgba(47, 35, 37, 0.12), rgba(0, 0, 0, 0.50)),
+      0 2px 5px light-dark(rgba(47, 35, 37, 0.05), rgba(0, 0, 0, 0.30)) !important;
+  }
+}
+
 /* -----------------------------------------------------------------------------
    3. 独立矿物强调色覆盖方案 (zenwashi.accent)
    ----------------------------------------------------------------------------- */
@@ -363,5 +508,45 @@
   :root {
     --zenwashi-accent: light-dark(#B4533C, #D87A62) !important;
     --zenwashi-accent-tint: light-dark(rgba(180, 83, 60, 0.16), rgba(216, 122, 98, 0.22)) !important;
+  }
+}
+
+/* 藤紫鸢尾 (Wisteria Iris · 藤紫雾雨配套强调色) */
+@media (-moz-pref("zenwashi.accent", "wisteria-iris")) {
+  :root {
+    --zenwashi-accent: light-dark(#6E5892, #A892CE) !important;
+    --zenwashi-accent-tint: light-dark(rgba(110, 88, 146, 0.16), rgba(168, 146, 206, 0.22)) !important;
+  }
+}
+
+/* 焙茶琥珀 (Roasted Amber · 焙茶拿铁配套强调色) */
+@media (-moz-pref("zenwashi.accent", "roasted-amber")) {
+  :root {
+    --zenwashi-accent: light-dark(#9A6838, #D09E66) !important;
+    --zenwashi-accent-tint: light-dark(rgba(154, 104, 56, 0.16), rgba(208, 158, 102, 0.22)) !important;
+  }
+}
+
+/* 海盐青釉 (Sea Glass · 海盐苏打配套强调色) */
+@media (-moz-pref("zenwashi.accent", "sea-glass")) {
+  :root {
+    --zenwashi-accent: light-dark(#2D7085, #62B2C9) !important;
+    --zenwashi-accent-tint: light-dark(rgba(45, 112, 133, 0.16), rgba(98, 178, 201, 0.22)) !important;
+  }
+}
+
+/* 银杏秋金 (Ginkgo Ochre · 银杏秋笺配套强调色) */
+@media (-moz-pref("zenwashi.accent", "ginkgo-ochre")) {
+  :root {
+    --zenwashi-accent: light-dark(#9E7420, #D6AE52) !important;
+    --zenwashi-accent-tint: light-dark(rgba(158, 116, 32, 0.16), rgba(214, 174, 82, 0.22)) !important;
+  }
+}
+
+/* 白桃暗梅 (Peach Plum · 白桃乌龙配套强调色) */
+@media (-moz-pref("zenwashi.accent", "peach-plum")) {
+  :root {
+    --zenwashi-accent: light-dark(#A35866, #D48A97) !important;
+    --zenwashi-accent-tint: light-dark(rgba(163, 88, 102, 0.16), rgba(212, 138, 151, 0.22)) !important;
   }
 }

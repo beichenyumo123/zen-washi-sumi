@@ -42,12 +42,10 @@
     user-select: none !important;
     transform-origin: center center !important;
     opacity: 0 !important;
-    filter: blur(4px) !important;
     transform: scale(0.982) !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       opacity var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease),
-      filter var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease),
       transform var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease) !important;
   }
 
@@ -100,56 +98,46 @@
     margin-right: 0 !important;
   }
 
-  /* 悬停呼吸切入地址态：标题正弦曲线缓慢呼出渐隐，200ms 后地址柔焦缓慢吸入浮现 */
+  /* 悬停呼吸切入地址态：纯 GPU 透明度与微缩过渡，避免展开/悬停时触发离屏模糊 */
   :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"] :is(#urlbar-input, #urlbar-scheme) {
     opacity: 1 !important;
-    filter: none !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
-      opacity var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay),
-      filter var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay) !important;
+      opacity var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay) !important;
   }
 
-  /* 常态呼吸切回标题：地址缓慢渐隐散去，200ms 后标题从柔焦与微缩中舒缓呼吸显形 */
+  /* 常态呼吸切回标题：地址缓慢渐隐，200ms 后标题舒缓呼吸显形 */
   :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"][data-zenwashi-title-showing="true"][pageproxystate="valid"]:not([focused]):not([focused="true"]):not([open]):not([breakout-extend]):not([breakout-extend="true"]):not([zen-floating-urlbar="true"]):not(:focus-within) :is(#urlbar-input, #urlbar-scheme) {
     opacity: 0 !important;
-    filter: blur(3.5px) !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
-      opacity var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease),
-      filter var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease) !important;
+      opacity var(--zw-urlbar-exhale-duration) var(--zw-urlbar-breathe-ease) !important;
   }
 
   :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"][data-zenwashi-title-showing="true"][pageproxystate="valid"]:not([focused]):not([focused="true"]):not([open]):not([breakout-extend]):not([breakout-extend="true"]):not([zen-floating-urlbar="true"]):not(:focus-within) .zenwashi-urlbar-title {
     opacity: 1 !important;
-    filter: none !important;
     transform: scale(1) !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
       opacity var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay),
-      filter var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay),
       transform var(--zw-urlbar-inhale-duration) var(--zw-urlbar-breathe-ease) var(--zw-urlbar-inhale-delay) !important;
   }
 
   /* 聚焦 / 编辑 / 展开态保持干脆响应，不拖慢点击或 Cmd+L 输入 */
   :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"]:is([focused], [focused="true"], [open], [breakout-extend], [breakout-extend="true"], [zen-floating-urlbar="true"], :focus-within) :is(#urlbar-input, #urlbar-scheme) {
     opacity: 1 !important;
-    filter: none !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
-      opacity 140ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-      filter 100ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) !important;
+      opacity 120ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) !important;
   }
 
   :root:not([customizing]) #urlbar[data-zenwashi-title-ready="true"]:is([focused], [focused="true"], [open], [breakout-extend], [breakout-extend="true"], [zen-floating-urlbar="true"], :focus-within) .zenwashi-urlbar-title {
     opacity: 0 !important;
-    filter: blur(2px) !important;
     transform: scale(0.985) !important;
     transition:
       color var(--blended-addressbar-color-transition, 0ms linear),
-      opacity 120ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-      filter 120ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-      transform 120ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) !important;
+      opacity 100ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 100ms var(--zenwashi-ease, cubic-bezier(0.22, 1, 0.36, 1)) !important;
   }
 }
 

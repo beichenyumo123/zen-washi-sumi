@@ -11,7 +11,6 @@
   position: fixed;
   z-index: 2147483000;
   pointer-events: none !important;
-  opacity: 0;
   visibility: hidden;
 }
 
@@ -40,6 +39,7 @@
   flex-direction: column;
   overflow: hidden;
   isolation: isolate;
+  opacity: 0;
   pointer-events: auto;
   border-radius: 15px;
   box-sizing: border-box;
@@ -68,7 +68,6 @@
     0 12px 28px light-dark(rgba(30, 36, 44, 0.14), rgba(0, 0, 0, 0.48)),
     0 2px 6px light-dark(rgba(30, 36, 44, 0.06), rgba(0, 0, 0, 0.24)),
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.1));
-  will-change: transform, opacity;
 }
 
 /* 上方半圆花瓣模式：半圆扇形紧贴底栏图标即时点选，灵动胶囊悬浮在扇形正上方 */
@@ -147,6 +146,12 @@
 }
 
 /* 半圆模式下的悬空独立花瓣玻璃片 */
+#zenwashi-workspace-wheel[data-style="top-semicircle"] .zenwashi-wheel-svg {
+  filter: drop-shadow(
+    0 4px 10px light-dark(rgba(28, 34, 42, 0.13), rgba(0, 0, 0, 0.45))
+  );
+}
+
 #zenwashi-workspace-wheel[data-style="top-semicircle"] .zenwashi-wheel-sector {
   fill: light-dark(
     color-mix(in srgb, var(--zenwashi-bg-surface) 76%, var(--zenwashi-bg-base) 24%),
@@ -158,14 +163,10 @@
     rgba(255, 255, 255, 0.14)
   );
   stroke-width: 1;
-  filter: drop-shadow(
-    0 3px 7px light-dark(rgba(28, 34, 42, 0.11), rgba(0, 0, 0, 0.42))
-  );
   transition:
     fill 150ms cubic-bezier(0.22, 1, 0.36, 1),
     fill-opacity 150ms ease,
-    stroke 150ms ease,
-    filter 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    stroke 150ms ease;
 }
 
 #zenwashi-workspace-wheel[data-style="top-semicircle"] .zenwashi-wheel-sector[data-active="true"] {
@@ -185,9 +186,6 @@
   fill-opacity: 0.98;
   stroke: color-mix(in srgb, var(--zenwashi-accent) 54%, transparent);
   stroke-width: 1.25;
-  filter: drop-shadow(
-    0 7px 14px light-dark(rgba(24, 30, 38, 0.18), rgba(0, 0, 0, 0.56))
-  );
 }
 
 .zenwashi-wheel-active-arc {
@@ -225,6 +223,8 @@
 
 .zenwashi-wheel-node {
   position: absolute;
+  left: 0;
+  top: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -341,15 +341,21 @@
 
 #zenwashi-workspace-wheel[data-style="top-semicircle"] .zenwashi-wheel-loaded-dot {
   position: absolute;
-  right: 1px;
-  bottom: 1px;
-  width: 4.5px;
-  height: 4.5px;
+  left: 50%;
+  bottom: -1px;
+  width: 4px;
+  height: 4px;
+  transform: translateX(-50%) scale(0.4);
 }
 
 .zenwashi-wheel-node[data-loaded="true"] .zenwashi-wheel-loaded-dot {
   opacity: 0.85;
   transform: scale(1);
+}
+
+#zenwashi-workspace-wheel[data-style="top-semicircle"] .zenwashi-wheel-node[data-loaded="true"] .zenwashi-wheel-loaded-dot {
+  opacity: 0.85;
+  transform: translateX(-50%) scale(1);
 }
 
 #zenwashi-workspace-wheel[data-style="sidebar-arc"] .zenwashi-wheel-node[data-hovered="true"][data-unloadable="true"] .zenwashi-wheel-loaded-dot {
@@ -516,8 +522,8 @@
   height: 30px;
   align-self: center;
   min-width: 106px;
-  max-width: 100%;
-  padding: 3px 5px 3px 9px;
+  max-width: calc(100% + 4px);
+  padding: 3px 4px 3px 8px;
   gap: 4px;
   border-radius: 999px;
   border: 1px solid light-dark(
@@ -611,7 +617,7 @@
 #zenwashi-workspace-wheel[data-style="top-semicircle"] .zenwashi-wheel-footer-btn {
   flex: 0 0 auto;
   height: 22px;
-  padding: 0 7px;
+  padding: 0 6px;
 }
 
 #zenwashi-workspace-wheel[data-style="top-semicircle"] .zenwashi-wheel-footer-btn[data-has-count="false"] {

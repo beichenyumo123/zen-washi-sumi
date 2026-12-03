@@ -53,6 +53,26 @@
       {
         "value": "karesansui",
         "label": "Karesansui 枯山水 · 白砂赤陶 (白川砂/玄武岩)"
+      },
+      {
+        "value": "wisteria-mist",
+        "label": "Wisteria Mist 藤紫雾雨 (烟紫灰/暮夜紫檀)"
+      },
+      {
+        "value": "hojicha-latte",
+        "label": "Hojicha Latte 焙茶拿铁 (焦糖燕麦/烘焙深棕)"
+      },
+      {
+        "value": "sea-salt-soda",
+        "label": "Sea Salt Soda 海盐苏打 (雾冰蓝青/深海潜墨)"
+      },
+      {
+        "value": "ginkgo-paper",
+        "label": "Ginkgo Paper 银杏秋笺 (浅杏道林/墨金松烟)"
+      },
+      {
+        "value": "white-peach-oolong",
+        "label": "White Peach Oolong 白桃乌龙 (烟粉杏桃/暗梅乌木)"
       }
     ]
   },
@@ -117,6 +137,26 @@
       {
         "value": "terracotta",
         "label": "赤陶柿涩 (Terracotta)"
+      },
+      {
+        "value": "wisteria-iris",
+        "label": "藤紫鸢尾 (Wisteria Iris)"
+      },
+      {
+        "value": "roasted-amber",
+        "label": "焙茶琥珀 (Roasted Amber)"
+      },
+      {
+        "value": "sea-glass",
+        "label": "海盐青釉 (Sea Glass)"
+      },
+      {
+        "value": "ginkgo-ochre",
+        "label": "银杏秋金 (Ginkgo Ochre)"
+      },
+      {
+        "value": "peach-plum",
+        "label": "白桃暗梅 (Peach Plum)"
       }
     ]
   },
@@ -440,6 +480,30 @@
     ]
   },
   {
+    "type": "dropdown",
+    "property": "zenwashi.urlbar.desk-edge",
+    "label": "Rounded desk edge 融合顶栏圆润桌边（下方圆角 + 3D 弧形倒角光影，自动垫底防缺角）",
+    "defaultValue": "medium",
+    "options": [
+      {
+        "value": "off",
+        "label": "Off 关闭（直角平边）"
+      },
+      {
+        "value": "soft",
+        "label": "Soft 轻柔微弧（6px）"
+      },
+      {
+        "value": "medium",
+        "label": "Medium 圆润桌边（8px，推荐）"
+      },
+      {
+        "value": "deep",
+        "label": "Deep 饱满倒角（12px）"
+      }
+    ]
+  },
+  {
     "type": "checkbox",
     "property": "zenwashi.urlbar.color-transition",
     "label": "Smooth color transition 顶栏/画卷边框随网页变色时渐变（160ms）",
@@ -611,6 +675,22 @@
       {
         "label": "Zoom Out",
         "value": 5
+      },
+      {
+        "label": "Zoom Out Smooth（纯 GPU 交叠对焦）",
+        "value": 6
+      },
+      {
+        "label": "Zoom Out Depth（轻景深交叠对焦）",
+        "value": 7
+      },
+      {
+        "label": "Washi Breathe（和纸吐纳 · 微幅呼吸）",
+        "value": 8
+      },
+      {
+        "label": "Cloud Float（云卷微浮 · 轻盈上浮）",
+        "value": 9
       }
     ],
     "value": "number"
@@ -692,6 +772,10 @@
       {
         "value": "off",
         "label": "Off 关闭退景动效"
+      },
+      {
+        "value": "frame",
+        "label": "Frame Contract 仅边框收拢 (纯 GPU 缩放，零模糊开销)"
       },
       {
         "value": "on",
@@ -792,20 +876,28 @@
   {
     "type": "dropdown",
     "property": "zenwashi.urlbar.result-radius",
-    "label": "Result row radius 地址栏候选项圆角",
+    "label": "Result row radius 地址栏候选项高亮背景圆角（悬停/选中灰底）",
     "defaultValue": "8px",
     "options": [
       {
         "value": "0px",
-        "label": "0 直角"
+        "label": "0px 直角"
       },
       {
         "value": "4px",
         "label": "4px 克制"
       },
       {
+        "value": "6px",
+        "label": "6px 微圆"
+      },
+      {
         "value": "8px",
         "label": "8px 和纸手感 (Default)"
+      },
+      {
+        "value": "10px",
+        "label": "10px 柔润"
       },
       {
         "value": "12px",
@@ -814,6 +906,10 @@
       {
         "value": "16px",
         "label": "16px 胶囊感"
+      },
+      {
+        "value": "9999px",
+        "label": "Capsule 全圆胶囊"
       }
     ]
   },
@@ -822,6 +918,12 @@
     "property": "zenwashi.urlbar.float-centered",
     "label": "Center Cmd+T panel on content 新建标签页面板以「侧栏右侧的页面区域」为中心并垂直居中",
     "defaultValue": true
+  },
+  {
+    "type": "checkbox",
+    "property": "zenwashi.urlbar.smooth-height",
+    "label": "Smooth result height transition 地址栏候选项高度平滑过渡（关闭可消除打字时的重排卡顿，推荐关闭）",
+    "defaultValue": false
   },
   {
     "type": "checkbox",
@@ -1052,6 +1154,74 @@
       {
         "value": "none",
         "label": "None 无缝连排（页页相接，同时去掉圆角与投影）"
+      }
+    ]
+  },
+  {
+    "type": "checkbox",
+    "property": "zenwashi.pdf.deselect-on-blank",
+    "label": "Deselect on blank click 点击空白取消选中（选中文本后单击页边或空白区域即可取消选中）",
+    "defaultValue": true
+  },
+  {
+    "type": "checkbox",
+    "property": "zenwashi.pdf.outline-capsule",
+    "label": "Floating outline capsule 右侧悬浮大纲胶囊（指针悬停展开目录、移出折叠、点击跳转，无目录时自动隐藏）",
+    "defaultValue": true
+  },
+  {
+    "type": "string",
+    "property": "zenwashi.pdf.outline-pill-height",
+    "label": "Outline capsule height 悬浮胶囊高度（填数字默认按 px，范围 24–320，如 48、58、96 或 120px）",
+    "defaultValue": "58px",
+    "placeholder": "58"
+  },
+  {
+    "type": "string",
+    "property": "zenwashi.pdf.outline-pill-top",
+    "label": "Outline capsule vertical position 悬浮胶囊垂直位置（填数字默认按 %，范围 10–90；也支持 px / vh，如 35、50%、220px）",
+    "defaultValue": "50%",
+    "placeholder": "50%"
+  },
+  {
+    "type": "string",
+    "property": "zenwashi.pdf.outline-font-family",
+    "label": "Outline panel font family 大纲面板字体族（留空使用系统默认，如 \"LXGW WenKai\", \"PingFang SC\", sans-serif）",
+    "defaultValue": "",
+    "placeholder": "\"PingFang SC\", \"Hiragino Sans GB\", sans-serif"
+  },
+  {
+    "type": "string",
+    "property": "zenwashi.pdf.outline-font-size",
+    "label": "Outline panel font size 大纲面板字号（填数字默认按 px，范围 10–22，如 12、12.5、14 或 14px）",
+    "defaultValue": "12.5px",
+    "placeholder": "12.5"
+  },
+  {
+    "type": "dropdown",
+    "property": "zenwashi.pdf.outline-font-weight",
+    "label": "Outline panel font weight 大纲面板字体粗细（当前激活章节自动加重一档）",
+    "defaultValue": "400",
+    "options": [
+      {
+        "value": "300",
+        "label": "Light 纤细 (300)"
+      },
+      {
+        "value": "400",
+        "label": "Regular 标准 (400 · Default)"
+      },
+      {
+        "value": "500",
+        "label": "Medium 中等 (500)"
+      },
+      {
+        "value": "600",
+        "label": "Semibold 半粗 (600)"
+      },
+      {
+        "value": "700",
+        "label": "Bold 粗体 (700)"
       }
     ]
   },

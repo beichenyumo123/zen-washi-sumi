@@ -55,7 +55,7 @@
      --------------------------------------------------------------------------- */
 
   /* [方案 A] 和纸与松烟墨 (Zen Washi & Sumi) · 默认 */
-  :root:has(link[href^="resource://pdf.js"]) {
+  :root:has(> head > link[href^="resource://pdf.js"]) {
     /* 页面外的"桌面"底色 */
     --zenwashi-pdf-canvas: light-dark(#E8E3D9, #101113);
     /* 纸张本身（只在加载瞬间/透明区域可见，正文是 canvas 画的） */
@@ -87,7 +87,7 @@
   /* 页间只有 20 来像素的间隙，投影给太淡等于没有；这里 medium 就是"明显可见"的
      基准档，soft 比它再弱一档。颜色用 light-dark() 一次定义，避免 4 档 × 2 种
      配色方案写出 8 个媒体查询。 */
-  :root:has(link[href^="resource://pdf.js"]) {
+  :root:has(> head > link[href^="resource://pdf.js"]) {
     --zenwashi-pdf-shadow-near: light-dark(rgba(38, 36, 33, 0.20), rgba(0, 0, 0, 0.55));
     --zenwashi-pdf-shadow-far: light-dark(rgba(38, 36, 33, 0.12), rgba(0, 0, 0, 0.38));
     --zenwashi-pdf-page-shadow:
@@ -96,14 +96,14 @@
   }
 
   @media (-moz-pref("zenwashi.pdf.page-shadow", "off")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       /* 零尺寸透明阴影占位，保证 box-shadow 列表始终合法 */
       --zenwashi-pdf-page-shadow: 0 0 0 0 transparent;
     }
   }
 
   @media (-moz-pref("zenwashi.pdf.page-shadow", "soft")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-page-shadow:
         0 2px 8px var(--zenwashi-pdf-shadow-far),
         0 1px 3px var(--zenwashi-pdf-shadow-far);
@@ -111,7 +111,7 @@
   }
 
   @media (-moz-pref("zenwashi.pdf.page-shadow", "strong")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-page-shadow:
         0 12px 32px var(--zenwashi-pdf-shadow-near),
         0 4px 12px var(--zenwashi-pdf-shadow-far);
@@ -119,7 +119,7 @@
   }
 
   @media (-moz-pref("zenwashi.pdf.page-shadow", "deep")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-page-shadow:
         0 18px 48px var(--zenwashi-pdf-shadow-near),
         0 6px 18px var(--zenwashi-pdf-shadow-far),
@@ -129,13 +129,13 @@
 
   /* 取景框底色：pdf.js 的 body 用的是它自己的 --body-bg-color，够不到；
      #outerContainer 是 100%×100% 的 #mainContainer 祖先，直接画在它身上即可。 */
-  :root:has(link[href^="resource://pdf.js"]) #outerContainer {
+  :root:has(> head > link[href^="resource://pdf.js"]) #outerContainer {
     background-color: var(--zenwashi-pdf-canvas) !important;
   }
 
   /* [方案 B] Rosé Pine · Dawn / Main */
   @media (-moz-pref("zenwashi.palette", "rose-pine")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-canvas: light-dark(#F2E9E1, #15131F);
       --zenwashi-pdf-page: light-dark(#FFFDFB, #1F1D2E);
       --zenwashi-pdf-chrome: light-dark(#FAF4ED, #1F1D2E);
@@ -152,7 +152,7 @@
 
   /* [方案 C] Catppuccin · Latte / Macchiato */
   @media (-moz-pref("zenwashi.palette", "catppuccin")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-canvas: light-dark(#E6E9EF, #1E2030);
       --zenwashi-pdf-page: light-dark(#FFFFFF, #24273A);
       --zenwashi-pdf-chrome: light-dark(#EFF1F5, #24273A);
@@ -169,7 +169,7 @@
 
   /* [方案 D] Nord · Snow Storm / Polar Night */
   @media (-moz-pref("zenwashi.palette", "nord")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-canvas: light-dark(#E5E9F0, #242933);
       --zenwashi-pdf-page: light-dark(#FFFFFF, #2E3440);
       --zenwashi-pdf-chrome: light-dark(#ECEFF4, #2E3440);
@@ -186,7 +186,7 @@
 
   /* [方案 E] 蓝莓起泡酒 · Blueberry Spritz */
   @media (-moz-pref("zenwashi.palette", "blueberry-spritz")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-canvas: light-dark(#BAC6D0, #161C22);
       --zenwashi-pdf-page: light-dark(#F7F5F6, #263039);
       --zenwashi-pdf-chrome: light-dark(#C4CFD8, #1D242B);
@@ -203,7 +203,7 @@
 
   /* [方案 F] 雨过天青 · 汝窑青瓷 (Celadon & Obsidian) */
   @media (-moz-pref("zenwashi.palette", "celadon")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-canvas: light-dark(#D8E4E0, #0F1514);
       --zenwashi-pdf-page: light-dark(#F8FBFA, #1C2625);
       --zenwashi-pdf-chrome: light-dark(#E5EEEB, #131A19);
@@ -220,7 +220,7 @@
 
   /* [方案 G] 利休茶室 · 京抹茶与黑檀 (Matcha & Koku) */
   @media (-moz-pref("zenwashi.palette", "matcha")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-canvas: light-dark(#DFE4D4, #111510);
       --zenwashi-pdf-page: light-dark(#FAFBF6, #20261F);
       --zenwashi-pdf-chrome: light-dark(#ECEFE3, #161A15);
@@ -237,7 +237,7 @@
 
   /* [方案 H] 枯山水 · 白砂与赤陶 (Karesansui & Terracotta) */
   @media (-moz-pref("zenwashi.palette", "karesansui")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-canvas: light-dark(#DFD8CE, #151210);
       --zenwashi-pdf-page: light-dark(#F9F7F3, #26221F);
       --zenwashi-pdf-chrome: light-dark(#EAE5DD, #1B1816);
@@ -255,79 +255,79 @@
   /* --- 矿物强调色：覆盖上面的调色板默认值（可用 tools/sync-palettes.py 校验/同步） --- */
   /* >>> sync-palettes:pdf-accents:start >>> */
   @media (-moz-pref("zenwashi.accent", "umber")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#78563D, #D49852);
       --zenwashi-pdf-accent-tint: light-dark(rgba(120, 86, 61, 0.18), rgba(212, 152, 82, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "cinnabar")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#B53D30, #C95B4E);
       --zenwashi-pdf-accent-tint: light-dark(rgba(181, 61, 48, 0.18), rgba(201, 91, 78, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "indigo")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#2B5079, #4F7EA8);
       --zenwashi-pdf-accent-tint: light-dark(rgba(43, 80, 121, 0.18), rgba(79, 126, 168, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "yamabuki")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#B87C24, #E2A73B);
       --zenwashi-pdf-accent-tint: light-dark(rgba(184, 124, 36, 0.18), rgba(226, 167, 59, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "asagi")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#2C7A7B, #4FD1C5);
       --zenwashi-pdf-accent-tint: light-dark(rgba(44, 122, 123, 0.18), rgba(79, 209, 197, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "ayame")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#6B46C1, #9F7AEA);
       --zenwashi-pdf-accent-tint: light-dark(rgba(107, 70, 193, 0.18), rgba(159, 122, 234, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "sumi-mono")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#4A4641, #A8A29E);
       --zenwashi-pdf-accent-tint: light-dark(rgba(74, 70, 65, 0.18), rgba(168, 162, 158, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "rose-pine-dawn")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#B4637A, #EB6F92);
       --zenwashi-pdf-accent-tint: light-dark(rgba(180, 99, 122, 0.18), rgba(235, 111, 146, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "catppuccin-latte")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#EA76CB, #F5BDE6);
       --zenwashi-pdf-accent-tint: light-dark(rgba(234, 118, 203, 0.18), rgba(245, 189, 230, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "berry-mist")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#A55D6A, #C67C89);
       --zenwashi-pdf-accent-tint: light-dark(rgba(165, 93, 106, 0.18), rgba(198, 124, 137, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "celadon-jade")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#2E7A70, #5EB3A6);
       --zenwashi-pdf-accent-tint: light-dark(rgba(46, 122, 112, 0.18), rgba(94, 179, 166, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "rikyu-matcha")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#4D6B4A, #89AC7E);
       --zenwashi-pdf-accent-tint: light-dark(rgba(77, 107, 74, 0.18), rgba(137, 172, 126, 0.26));
     }
   }
   @media (-moz-pref("zenwashi.accent", "terracotta")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-accent: light-dark(#B4533C, #D87A62);
       --zenwashi-pdf-accent-tint: light-dark(rgba(180, 83, 60, 0.18), rgba(216, 122, 98, 0.26));
     }
@@ -337,7 +337,7 @@
   /* ---------------------------------------------------------------------------
      2. 映射到 pdf.js 官方变量
      --------------------------------------------------------------------------- */
-  :root:has(link[href^="resource://pdf.js"]) {
+  :root:has(> head > link[href^="resource://pdf.js"]) {
     /* 布局：比经典的 32px 略高一点，指尖落点更从容 */
     --toolbar-height: 34px !important;
     --toolbar-horizontal-padding: 2px !important;
@@ -390,13 +390,13 @@
 
   /* 纸张底色：pdf.js 在 .pdfViewer 上把 --page-bg-color 重置成 unset，
      所以只能在这一层覆盖，写 :root 是无效的。 */
-  :root:has(link[href^="resource://pdf.js"]) .pdfViewer {
+  :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer {
     --page-bg-color: var(--zenwashi-pdf-page) !important;
   }
 
   /* 侧栏面板（缩略图 / 大纲 / 附件 / 图层）：pdf.js 把 --sidebar-* 直接
      声明在 .sidebar 上，:root 的赋值会被就地声明盖掉。 */
-  :root:has(link[href^="resource://pdf.js"]) .sidebar {
+  :root:has(> head > link[href^="resource://pdf.js"]) .sidebar {
     --sidebar-bg-color: var(--zenwashi-pdf-chrome) !important;
     --sidebar-border-color: var(--zenwashi-pdf-line) !important;
     --sidebar-border-radius: 12px !important;
@@ -408,7 +408,7 @@
   }
 
   /* 大纲/缩略图树 */
-  :root:has(link[href^="resource://pdf.js"]) .treeView {
+  :root:has(> head > link[href^="resource://pdf.js"]) .treeView {
     --treeitem-color: var(--zenwashi-pdf-fg-dim) !important;
     --treeitem-bg-color: color-mix(in srgb, var(--zenwashi-pdf-fg) 7%, transparent) !important;
     --treeitem-hover-color: var(--zenwashi-pdf-fg) !important;
@@ -417,7 +417,7 @@
   }
 
   /* 查找栏：经典主题里是直角贴顶，这里收成悬浮小卡 */
-  :root:has(link[href^="resource://pdf.js"]) #findbar {
+  :root:has(> head > link[href^="resource://pdf.js"]) #findbar {
     border: 1px solid var(--zenwashi-pdf-line) !important;
     border-radius: 10px !important;
     box-shadow: 0 4px 14px var(--zenwashi-pdf-shadow) !important;
@@ -425,7 +425,7 @@
 
   /* 工具按钮：pdf.js 只给了 2px 圆角，放进圆角工具栏里像一块方砖。
      悬停/选中的底色就画在 .toolbarButton 自身，所以圆它一个就够。 */
-  :root:has(link[href^="resource://pdf.js"]) .toolbarButton {
+  :root:has(> head > link[href^="resource://pdf.js"]) .toolbarButton {
     border-radius: 9px !important;
     transition: background-color 0.15s ease;
   }
@@ -433,8 +433,9 @@
   /* ---------------------------------------------------------------------------
      3. 纸页：圆角 + 极淡投影
      --------------------------------------------------------------------------- */
-  :root:has(link[href^="resource://pdf.js"]) .pdfViewer .page {
+  :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .page {
     border-radius: var(--zenwashi-pdf-page-radius) !important;
+    corner-shape: squircle !important;
     box-shadow: var(--zenwashi-pdf-page-shadow) !important;
   }
 
@@ -442,28 +443,35 @@
      浅色纸面上没有它，圆角几乎看不出来；不想要就关掉。
      必须排在基础投影规则之后，同优先级下后者胜。 */
   @media not (-moz-pref("zenwashi.pdf.page-border", false)) {
-    :root:has(link[href^="resource://pdf.js"]) .pdfViewer .page {
+    :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .page {
       box-shadow:
         0 0 0 1px var(--zenwashi-pdf-line),
         var(--zenwashi-pdf-page-shadow) !important;
     }
   }
 
-  /* canvas 是方角的，不裁一下会盖住 .page 的圆角。
-     .canvasWrapper 自带 overflow: hidden，所以给圆角即可裁切。 */
-  /* 光给 .page 圆角不够：canvas 是方角的，正好盖在纸面上，四角仍然是直角。
-     必须在 .canvasWrapper 上做真正的裁切 —— clip-path 比 overflow+border-radius
-     更可靠（后者在带 contain 的 canvas 上偶发不裁）。 */
-  :root:has(link[href^="resource://pdf.js"]) .pdfViewer .canvasWrapper {
-    border-radius: var(--zenwashi-pdf-page-radius);
-    overflow: hidden;
-    clip-path: inset(0 round var(--zenwashi-pdf-page-radius));
+  /* canvas 是方角的，必须同时给 .canvasWrapper 与 canvas 自身加上圆角和
+     overflow: clip（与 floating-island.css 裁切 <browser> 的方案一致，避免
+     Gecko 下仅靠父级 overflow: hidden 无法裁切 GPU 合成层 canvas）。
+     开启 layout.css.corner-shape.enabled 时用 corner-shape: squircle 实现
+     连续曲率裁切；未支持 corner-shape 时保留 clip-path 兜底。 */
+  :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .canvasWrapper,
+  :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .canvasWrapper canvas {
+    border-radius: var(--zenwashi-pdf-page-radius) !important;
+    corner-shape: squircle !important;
+    overflow: clip !important;
+  }
+
+  @supports not (corner-shape: squircle) {
+    :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .canvasWrapper {
+      clip-path: inset(0 round var(--zenwashi-pdf-page-radius));
+    }
   }
 
   /* 高对比度模式下把 pdf.js 原生的页面描边还回去（上面统一把
      --page-border 压成了 0，会连带抹掉 HCM 的 CanvasText 边框）。 */
   @media (forced-colors: active) {
-    :root:has(link[href^="resource://pdf.js"]) .pdfViewer .page {
+    :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .page {
       border: 1px solid CanvasText !important;
     }
   }
@@ -477,7 +485,7 @@
         mask 只看 alpha 通道，所以描边直接用纯黑，不依赖 context-fill。
         只覆盖主工具栏 + 查找栏；二级工具栏（旋转/单双页/文档属性等）仍是原生。
      --------------------------------------------------------------------------- */
-  :root:has(link[href^="resource://pdf.js"]) {
+  :root:has(> head > link[href^="resource://pdf.js"]) {
     --toolbarButton-pageUp-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2Jz48cGF0aCBkPSdNNC41IDkuNzUgOCA2LjI1bDMuNSAzLjUnIHN0cm9rZT0nIzAwMCcgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCcgZmlsbD0nbm9uZScvPjwvc3ZnPg==") !important;
     --toolbarButton-pageDown-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2Jz48cGF0aCBkPSdNNC41IDYuMjUgOCA5Ljc1bDMuNS0zLjUnIHN0cm9rZT0nIzAwMCcgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCcgZmlsbD0nbm9uZScvPjwvc3ZnPg==") !important;
     --toolbarButton-zoomOut-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2Jz48cGF0aCBkPSdNNCA4aDgnIHN0cm9rZT0nIzAwMCcgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCcgZmlsbD0nbm9uZScvPjwvc3ZnPg==") !important;
@@ -498,7 +506,7 @@
         ::before 在 pdf.js 里没有被占用（.page 只用 .loadingIcon::after 画
         加载圈），所以拿来做分隔线是安全的。
      --------------------------------------------------------------------------- */
-  :root:has(link[href^="resource://pdf.js"]) .pdfViewer .page::before {
+  :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .page::before {
     content: none;
   }
 
@@ -510,15 +518,15 @@
      --------------------------------------------------------------------------- */
   @media not (-moz-pref("zenwashi.pdf.floating-toolbar", false)) {
     /* 纸页顶到窗口边缘 */
-    :root:has(link[href^="resource://pdf.js"]) #viewerContainer {
+    :root:has(> head > link[href^="resource://pdf.js"]) #viewerContainer {
       inset: 0 !important;
     }
 
     /* 彻底清除 .toolbar 与 #toolbarContainer 上可能形成 position:fixed 包含块的属性
        （transform / translate / filter / backdrop-filter / contain / will-change），
        确保子元素 #viewsManager 的 position:fixed 严格以视口为参照系，真正贴靠窗口最左侧。 */
-    :root:has(link[href^="resource://pdf.js"]) .toolbar,
-    :root:has(link[href^="resource://pdf.js"]) #toolbarContainer {
+    :root:has(> head > link[href^="resource://pdf.js"]) .toolbar,
+    :root:has(> head > link[href^="resource://pdf.js"]) #toolbarContainer {
       transform: none !important;
       translate: none !important;
       filter: none !important;
@@ -528,7 +536,7 @@
       will-change: auto !important;
     }
 
-    :root:has(link[href^="resource://pdf.js"]) #toolbarContainer {
+    :root:has(> head > link[href^="resource://pdf.js"]) #toolbarContainer {
       position: fixed !important;
       top: 0 !important;
       inset-inline: 0 !important;
@@ -544,19 +552,19 @@
     }
 
     /* 入场动画挂在 #toolbarViewer 而不是 #toolbarContainer，避免动画期间产生包含块 */
-    :root:has(link[href^="resource://pdf.js"]) #toolbarContainer > #toolbarViewer {
+    :root:has(> head > link[href^="resource://pdf.js"]) #toolbarContainer > #toolbarViewer {
       animation: zenwashi-pdf-toolbar-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
 
     /* 首屏给胶囊让位。用 margin 而不是 padding：margins 会跟着缩放/适配宽度重算，
        而且不影响 #viewerContainer 的滚动区域原点。 */
-    :root:has(link[href^="resource://pdf.js"]) .pdfViewer .page:first-of-type,
-    :root:has(link[href^="resource://pdf.js"]) .pdfViewer .spread:first-of-type .page {
+    :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .page:first-of-type,
+    :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .spread:first-of-type .page {
       margin-top: calc(var(--toolbar-height) + 10px) !important;
     }
 
     /* 进度条贴到胶囊下沿（pdf.js 原本把它顶在工具栏高度处） */
-    :root:has(link[href^="resource://pdf.js"]) #toolbarContainer #loadingBar {
+    :root:has(> head > link[href^="resource://pdf.js"]) #toolbarContainer #loadingBar {
       top: 100% !important;
     }
 
@@ -583,12 +591,12 @@
            去掉生硬原生黑色焦点框，大纲条目加舒适行距与矿物色左侧选中标线；
         ④ 开关过渡 —— [hidden] 进入用 @starting-style，退出用 allow-discrete。
      --------------------------------------------------------------------------- */
-  :root:has(link[href^="resource://pdf.js"]) #outerContainer.viewsManagerOpen #viewerContainer:not(.pdfPresentationMode) {
+  :root:has(> head > link[href^="resource://pdf.js"]) #outerContainer.viewsManagerOpen #viewerContainer:not(.pdfPresentationMode) {
     inset-inline-start: 0 !important;
     transition-property: none !important;
   }
 
-  :root:has(link[href^="resource://pdf.js"]) #viewsManager {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager {
     position: fixed !important;
     top: calc(var(--toolbar-height) + 10px) !important;
     bottom: 12px !important;
@@ -623,7 +631,7 @@
   }
 
   /* 统一标题栏与抽屉纸色，去掉多余双线 */
-  :root:has(link[href^="resource://pdf.js"]) #viewsManagerHeader {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManagerHeader {
     box-sizing: border-box !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -634,19 +642,19 @@
     padding: 6px 8px !important;
   }
 
-  :root:has(link[href^="resource://pdf.js"]) #viewsManagerStatus {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManagerStatus {
     border: none !important;
     margin: 0 !important;
   }
 
-  :root:has(link[href^="resource://pdf.js"]) #viewsManagerTitle,
-  :root:has(link[href^="resource://pdf.js"]) #viewsManagerHeaderLabel {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManagerTitle,
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManagerHeaderLabel {
     color: var(--zenwashi-pdf-fg) !important;
     font-weight: 600 !important;
     letter-spacing: 0.01em;
   }
 
-  :root:has(link[href^="resource://pdf.js"]) #viewsManagerContent {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManagerContent {
     box-sizing: border-box !important;
     background-color: transparent !important;
     padding: 4px 6px 6px !important;
@@ -655,12 +663,12 @@
     scrollbar-color: light-dark(rgba(60, 52, 42, 0.22), rgba(245, 242, 235, 0.18)) transparent;
   }
 
-  :root:has(link[href^="resource://pdf.js"]) #viewsManager .sidebarResizer {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager .sidebarResizer {
     background-color: transparent !important;
   }
 
   /* 大纲树条目：舒适行距、圆角胶囊悬停、去除刺眼黑色原生焦点框 */
-  :root:has(link[href^="resource://pdf.js"]) #viewsManager .treeView .treeItem > a {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager .treeView .treeItem > a {
     border-radius: 7px !important;
     padding: 5px 8px !important;
     margin-block: 1px !important;
@@ -671,12 +679,12 @@
       color 0.14s ease !important;
   }
 
-  :root:has(link[href^="resource://pdf.js"]) #viewsManager .treeView .treeItem > a:focus-visible {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager .treeView .treeItem > a:focus-visible {
     outline: 1.5px solid var(--zenwashi-pdf-accent) !important;
     outline-offset: -1.5px !important;
   }
 
-  :root:has(link[href^="resource://pdf.js"]) #viewsManager .treeView .treeItem.selected > a {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager .treeView .treeItem.selected > a {
     font-weight: 500 !important;
     box-shadow: inset 2.5px 0 0 var(--zenwashi-pdf-accent) !important;
   }
@@ -694,12 +702,12 @@
     }
   }
 
-  :root:has(link[href^="resource://pdf.js"]) #viewsManager:not([hidden]) {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager:not([hidden]) {
     animation: zenwashi-pdf-sidebar-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
   }
 
   /* 收起滑入：全量 !important 压过 viewer.css，等完整滑回左侧后再切成 display:none */
-  :root:has(link[href^="resource://pdf.js"]) #viewsManager[hidden] {
+  :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager[hidden] {
     opacity: 0 !important;
     transform: translate3d(calc(-100% - 24px), 0, 0) !important;
     visibility: hidden !important;
@@ -713,13 +721,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :root:has(link[href^="resource://pdf.js"]) #toolbarContainer > #toolbarViewer {
+    :root:has(> head > link[href^="resource://pdf.js"]) #toolbarContainer > #toolbarViewer {
       animation: none !important;
     }
 
-    :root:has(link[href^="resource://pdf.js"]) #viewsManager,
-    :root:has(link[href^="resource://pdf.js"]) #viewsManager:not([hidden]),
-    :root:has(link[href^="resource://pdf.js"]) #viewsManager[hidden] {
+    :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager,
+    :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager:not([hidden]),
+    :root:has(> head > link[href^="resource://pdf.js"]) #viewsManager[hidden] {
       animation: none !important;
       transition: none !important;
     }
@@ -727,24 +735,24 @@
 
   /* 工具栏宽度档位 (zenwashi.pdf.toolbar-width) */
   @media (-moz-pref("zenwashi.pdf.toolbar-width", "100%")) {
-    :root:has(link[href^="resource://pdf.js"]) { --zenwashi-pdf-toolbar-max: 100%; }
+    :root:has(> head > link[href^="resource://pdf.js"]) { --zenwashi-pdf-toolbar-max: 100%; }
   }
   @media (-moz-pref("zenwashi.pdf.toolbar-width", "1080px")) {
-    :root:has(link[href^="resource://pdf.js"]) { --zenwashi-pdf-toolbar-max: 1080px; }
+    :root:has(> head > link[href^="resource://pdf.js"]) { --zenwashi-pdf-toolbar-max: 1080px; }
   }
   @media (-moz-pref("zenwashi.pdf.toolbar-width", "720px")) {
-    :root:has(link[href^="resource://pdf.js"]) { --zenwashi-pdf-toolbar-max: 720px; }
+    :root:has(> head > link[href^="resource://pdf.js"]) { --zenwashi-pdf-toolbar-max: 720px; }
   }
   @media (-moz-pref("zenwashi.pdf.toolbar-width", "560px")) {
-    :root:has(link[href^="resource://pdf.js"]) { --zenwashi-pdf-toolbar-max: 560px; }
+    :root:has(> head > link[href^="resource://pdf.js"]) { --zenwashi-pdf-toolbar-max: 560px; }
   }
 
   @media (-moz-pref("zenwashi.pdf.page-gap", "dashed")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-gap: 26px;
     }
 
-    :root:has(link[href^="resource://pdf.js"]) .pdfViewer .page::before {
+    :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .page::before {
       content: "";
       position: absolute;
       inset-inline: 0;
@@ -755,11 +763,11 @@
   }
 
   @media (-moz-pref("zenwashi.pdf.page-gap", "dotted")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-gap: 26px;
     }
 
-    :root:has(link[href^="resource://pdf.js"]) .pdfViewer .page::before {
+    :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .page::before {
       content: "";
       position: absolute;
       inset-inline: 0;
@@ -771,13 +779,291 @@
 
   /* 无缝连排：去掉间距、圆角与投影，页页相接成一整卷 */
   @media (-moz-pref("zenwashi.pdf.page-gap", "none")) {
-    :root:has(link[href^="resource://pdf.js"]) {
+    :root:has(> head > link[href^="resource://pdf.js"]) {
       --zenwashi-pdf-gap: 0px;
       --zenwashi-pdf-page-radius: 0px;
     }
 
-    :root:has(link[href^="resource://pdf.js"]) .pdfViewer .page {
+    :root:has(> head > link[href^="resource://pdf.js"]) .pdfViewer .page {
       box-shadow: none !important;
     }
+  }
+}
+
+/* =============================================================================
+   8. 右侧垂直悬浮大纲胶囊 (zenwashi.pdf.outline-capsule)
+      独立于 zenwashi.pdf.enabled，关闭和纸 PDF 皮肤时仍可单独使用；
+      由 js/pdf-enhancements.uc.js 注入 DOM 与交互逻辑。
+   ============================================================================= */
+@media not (-moz-pref("zenwashi.pdf.outline-capsule", false)) {
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 5 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    font-family: var(--zw-outline-font-family, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host[data-empty="true"],
+  :root:has(> head > link[href^="resource://pdf.js"]) #outerContainer.presentationMode #zenwashi-pdf-outline-host {
+    display: none !important;
+  }
+
+  /* 胶囊触发器：扩大透明热区，避免 5px 细条难瞄准 */
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-trigger {
+    position: fixed !important;
+    top: var(--zw-outline-pill-top, 50%) !important;
+    right: 14px !important;
+    transform: translateY(-50%) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 14px 8px 14px 12px !important;
+    margin-right: -4px !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    transition: opacity 0.18s ease !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host.is-open .zw-outline-trigger {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-pill {
+    display: block !important;
+    width: 5px !important;
+    height: var(--zw-outline-pill-height, 58px) !important;
+    border-radius: 999px !important;
+    background-color: color-mix(in srgb, var(--zenwashi-pdf-fg, light-dark(#262421, #E8E5DC)) 30%, transparent) !important;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--zenwashi-pdf-chrome, light-dark(#F7F6F2, #16181B)) 55%, transparent),
+      0 2px 8px var(--zenwashi-pdf-shadow, light-dark(rgba(60, 52, 42, 0.14), rgba(0, 0, 0, 0.45))) !important;
+    transition:
+      width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-trigger:hover .zw-outline-pill {
+    width: 6px !important;
+    height: calc(var(--zw-outline-pill-height, 58px) + 10px) !important;
+    background-color: var(--zenwashi-pdf-accent, light-dark(#376850, #4E8B6E)) !important;
+  }
+
+  /* 展开后的悬浮大纲面板 */
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-panel {
+    position: fixed !important;
+    top: var(--zw-outline-panel-top, 50%) !important;
+    right: 14px !important;
+    font-family: inherit !important;
+    width: 268px !important;
+    max-width: min(268px, calc(100vw - 48px)) !important;
+    max-height: min(68vh, calc(100vh - 96px)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--zenwashi-pdf-line, light-dark(rgba(60, 52, 42, 0.14), rgba(245, 242, 235, 0.12))) !important;
+    background-color: var(--zenwashi-pdf-chrome, light-dark(#F7F6F2, #16181B)) !important;
+    color: var(--zenwashi-pdf-fg, light-dark(#262421, #E8E5DC)) !important;
+    box-shadow:
+      0 2px 8px var(--zenwashi-pdf-shadow, light-dark(rgba(60, 52, 42, 0.14), rgba(0, 0, 0, 0.45))),
+      0 10px 28px var(--zenwashi-pdf-shadow, light-dark(rgba(60, 52, 42, 0.16), rgba(0, 0, 0, 0.50))) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translate3d(18px, -50%, 0) scale(0.97) !important;
+    transform-origin: right center !important;
+    transition:
+      transform 0.24s cubic-bezier(0.4, 0, 1, 1),
+      opacity 0.18s ease,
+      visibility 0.24s !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host.is-open .zw-outline-panel {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translate3d(0, -50%, 0) scale(1) !important;
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      visibility 0s !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 9px 12px 8px !important;
+    border-bottom: 1px solid var(--zenwashi-pdf-line, light-dark(rgba(60, 52, 42, 0.12), rgba(245, 242, 235, 0.10))) !important;
+    flex-shrink: 0 !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-title-wrap {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 6px !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-title {
+    font-size: var(--zw-outline-font-size, 12.5px) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em !important;
+    color: var(--zenwashi-pdf-fg, light-dark(#262421, #E8E5DC)) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-count {
+    font-size: 11px !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--zenwashi-pdf-fg-dim, light-dark(#6E685F, #928D84)) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-toggle-all {
+    appearance: none !important;
+    border: none !important;
+    background: transparent !important;
+    font-family: inherit !important;
+    color: var(--zenwashi-pdf-fg-dim, light-dark(#6E685F, #928D84)) !important;
+    font-size: 11.5px !important;
+    padding: 2px 7px !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-toggle-all:hover {
+    background-color: color-mix(in srgb, var(--zenwashi-pdf-fg, light-dark(#262421, #E8E5DC)) 8%, transparent) !important;
+    color: var(--zenwashi-pdf-fg, light-dark(#262421, #E8E5DC)) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-list {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    padding: 6px 6px 8px !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: light-dark(rgba(60, 52, 42, 0.22), rgba(245, 242, 235, 0.18)) transparent !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-node.is-collapsed > .zw-outline-children {
+    display: none !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding-left: calc(4px + var(--zw-depth, 0) * 13px) !important;
+    padding-right: 4px !important;
+    border-radius: 7px !important;
+    margin-block: 1px !important;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-row:hover {
+    background-color: color-mix(in srgb, var(--zenwashi-pdf-fg, light-dark(#262421, #E8E5DC)) 7%, transparent) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-row.is-active {
+    background-color: var(--zenwashi-pdf-accent-tint, light-dark(rgba(55, 104, 80, 0.16), rgba(78, 139, 110, 0.24))) !important;
+    box-shadow: inset 2.5px 0 0 var(--zenwashi-pdf-accent, light-dark(#376850, #4E8B6E)) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-caret,
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-spacer {
+    flex: 0 0 16px !important;
+    width: 16px !important;
+    height: 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-caret {
+    appearance: none !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    font-size: 10px !important;
+    line-height: 1 !important;
+    color: var(--zenwashi-pdf-fg-dim, light-dark(#6E685F, #928D84)) !important;
+    cursor: pointer !important;
+    transition: transform 0.16s ease, color 0.14s ease !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-node.is-collapsed > .zw-outline-row > .zw-outline-caret {
+    transform: rotate(-90deg) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-caret:hover {
+    color: var(--zenwashi-pdf-fg, light-dark(#262421, #E8E5DC)) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-item {
+    appearance: none !important;
+    border: none !important;
+    background: transparent !important;
+    font-family: inherit !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 5px 6px 5px 2px !important;
+    text-align: left !important;
+    font-size: var(--zw-outline-font-size, 12.5px) !important;
+    font-weight: var(--zw-outline-font-weight, 400) !important;
+    line-height: 1.4 !important;
+    color: var(--zenwashi-pdf-fg-dim, light-dark(#6E685F, #928D84)) !important;
+    cursor: pointer !important;
+    outline: none !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-row:hover .zw-outline-item,
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-row.is-active .zw-outline-item {
+    color: var(--zenwashi-pdf-fg, light-dark(#262421, #E8E5DC)) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-row.is-active .zw-outline-item {
+    font-weight: var(--zw-outline-active-font-weight, 500) !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-label {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-page {
+    flex: 0 0 auto !important;
+    font-size: calc(var(--zw-outline-font-size, 12.5px) * 0.88) !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--zenwashi-pdf-fg-dim, light-dark(#6E685F, #928D84)) !important;
+    opacity: 0.72 !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-trigger,
+    :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-pill,
+    :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-panel,
+    :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host.is-open .zw-outline-panel,
+    :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host .zw-outline-caret {
+      transition: none !important;
+    }
+  }
+}
+
+@media (-moz-pref("zenwashi.pdf.outline-capsule", false)), print {
+  :root:has(> head > link[href^="resource://pdf.js"]) #zenwashi-pdf-outline-host {
+    display: none !important;
   }
 }

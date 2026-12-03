@@ -57,7 +57,7 @@
   }
 
   function makeSheetUri(radius) {
-    const css = `:root:has(link[href^="resource://pdf.js"]){--zenwashi-pdf-page-radius-custom:${radius};}`;
+    const css = `:root:has(> head > link[href^="resource://pdf.js"]){--zenwashi-pdf-page-radius-custom:${radius};}`;
     return Services.io.newURI(`data:text/css;charset=utf-8,${encodeURIComponent(css)}`);
   }
 

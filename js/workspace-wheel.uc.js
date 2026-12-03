@@ -89,23 +89,42 @@
     }
   }
 
-  function reducedMotion() {
+  let reducedMotionMedia = null;
+  let reducedMotionMatched = false;
+  let reducedTransparencyMedia = null;
+  let reducedTransparencyMatched = false;
+
+  function refreshMediaCaches() {
     try {
-      return (
-        win.gReduceMotion === true ||
-        win.matchMedia("(prefers-reduced-motion: reduce)").matches
-      );
+      reducedMotionMedia = win.matchMedia("(prefers-reduced-motion: reduce)");
+      reducedMotionMatched = reducedMotionMedia?.matches === true;
+      reducedMotionMedia?.addEventListener?.("change", onReducedMotionChange);
     } catch {
-      return false;
+      reducedMotionMatched = false;
+    }
+    try {
+      reducedTransparencyMedia = win.matchMedia("(prefers-reduced-transparency: reduce)");
+      reducedTransparencyMatched = reducedTransparencyMedia?.matches === true;
+      reducedTransparencyMedia?.addEventListener?.("change", onReducedTransparencyChange);
+    } catch {
+      reducedTransparencyMatched = false;
     }
   }
 
+  function onReducedMotionChange(event) {
+    reducedMotionMatched = event.matches === true;
+  }
+
+  function onReducedTransparencyChange(event) {
+    reducedTransparencyMatched = event.matches === true;
+  }
+
+  function reducedMotion() {
+    return win.gReduceMotion === true || reducedMotionMatched;
+  }
+
   function reducedTransparency() {
-    try {
-      return win.matchMedia("(prefers-reduced-transparency: reduce)").matches;
-    } catch {
-      return false;
-    }
+    return reducedTransparencyMatched;
   }
 
   function isCompactMode() {
@@ -183,18 +202,22 @@
     return { isSvg: false, value: Array.from(ws?.name || "?")[0]?.toUpperCase() || "?" };
   }
 
+  function isUnloadableTab(tab, selectedTab) {
+    return (
+      !tab.hasAttribute("zen-empty-tab") &&
+      !tab.hasAttribute("zen-essential") &&
+      !tab.hasAttribute("pending") &&
+      !tab.hasAttribute("discarded") &&
+      tab !== selectedTab
+    );
+  }
+
   function getUnloadableTabs(workspaceId) {
     const mgr = win.gZenWorkspaces;
     const tabs = mgr?.allStoredTabs || [];
     const selectedTab = win.gBrowser?.selectedTab;
     return tabs.filter(
-      tab =>
-        tab.getAttribute("zen-workspace-id") === workspaceId &&
-        !tab.hasAttribute("zen-empty-tab") &&
-        !tab.hasAttribute("zen-essential") &&
-        !tab.hasAttribute("pending") &&
-        !tab.hasAttribute("discarded") &&
-        tab !== selectedTab
+      tab => tab.getAttribute("zen-workspace-id") === workspaceId && isUnloadableTab(tab, selectedTab)
     );
   }
 
@@ -203,14 +226,27 @@
     const tabs = mgr?.allStoredTabs || [];
     const selectedTab = win.gBrowser?.selectedTab;
     return tabs.filter(
-      tab =>
-        tab.getAttribute("zen-workspace-id") !== activeId &&
-        !tab.hasAttribute("zen-empty-tab") &&
-        !tab.hasAttribute("zen-essential") &&
-        !tab.hasAttribute("pending") &&
-        !tab.hasAttribute("discarded") &&
-        tab !== selectedTab
+      tab => tab.getAttribute("zen-workspace-id") !== activeId && isUnloadableTab(tab, selectedTab)
     );
+  }
+
+  function getWorkspaceUnloadableCounts(activeId) {
+    const mgr = win.gZenWorkspaces;
+    const tabs = mgr?.allStoredTabs || [];
+    const selectedTab = win.gBrowser?.selectedTab;
+    const byWorkspace = new Map();
+    let otherCount = 0;
+    for (const tab of tabs) {
+      if (!isUnloadableTab(tab, selectedTab)) {
+        continue;
+      }
+      const wsId = tab.getAttribute("zen-workspace-id") || "";
+      byWorkspace.set(wsId, (byWorkspace.get(wsId) || 0) + 1);
+      if (wsId !== activeId) {
+        otherCount++;
+      }
+    }
+    return { byWorkspace, otherCount };
   }
 
   async function unloadSpecificWorkspace(workspaceId) {
@@ -491,9 +527,9 @@
       cardHeight = dialHeight + footerH;
       pivotX = cardWidth / 2;
       pivotY = dialHeight - 2;
-      rIn = clamp(Math.round(baseR * 0.3), 17, 26);
+      rIn = clamp(Math.round(baseR * 0.25), 14, 22);
       rOut = baseR;
-      rNode = Math.round(rIn + (rOut - rIn) * 0.56);
+      rNode = Math.round(rIn + (rOut - rIn) * 0.55);
     } else {
       const visibleSlots = clamp(count, 2, 5);
       const slotPitch = cardWidth >= 140 ? 44 : 40;
@@ -729,6 +765,19 @@
   }
 
   function renderIconInto(container, iconInfo) {
+    const nextType = iconInfo.isSvg ? "svg" : "text";
+    if (container.__zwIconType === nextType && container.__zwIconValue === iconInfo.value) {
+      return;
+    }
+    if (container.__zwIconType === nextType && container.firstElementChild) {
+      if (nextType === "svg") {
+        container.firstElementChild.src = iconInfo.value;
+      } else {
+        container.firstElementChild.textContent = iconInfo.value;
+      }
+      container.__zwIconValue = iconInfo.value;
+      return;
+    }
     container.textContent = "";
     if (iconInfo.isSvg) {
       const img = doc.createElement("img");
@@ -742,6 +791,8 @@
       span.textContent = iconInfo.value;
       container.appendChild(span);
     }
+    container.__zwIconType = nextType;
+    container.__zwIconValue = iconInfo.value;
   }
 
   function computeSectorOffsets(count) {
@@ -788,85 +839,116 @@
     return result;
   }
 
-  function updateSectorGeometry() {
+  function updateSectorGeometry(dirty = { sectors: true, nodes: true, dial: true }) {
     const count = sectorItems.length;
     if (!count) {
       return;
     }
 
     const semi = isSemicircleMode();
-    const offsets = computeSectorOffsets(count);
+    const updateSectors = dirty.sectors !== false;
+    const updateNodes = dirty.nodes !== false || updateSectors;
+    const updateDial = dirty.dial !== false;
+    const reduce = reducedMotion();
+    const p = clamp01(openProgress);
 
-    for (let i = 0; i < count; i++) {
-      const h = clamp01(sectorHovers[i] || 0);
-      const { centerOff, halfOff } = offsets[i];
-      const theta = visualOffsetToAngle(centerOff);
-      const a0 = theta - halfOff;
-      const a1 = theta + halfOff;
+    if (updateSectors) {
+      const offsets = computeSectorOffsets(count);
 
-      const innerR = semi ? rIn + 1.5 - 2.0 * h : rIn + 2.0 - 2.5 * h;
-      const outerR = semi ? rOut + SEMI_HOVER_EXPAND * h : rOut;
+      for (let i = 0; i < count; i++) {
+        const h = clamp01(sectorHovers[i] || 0);
+        const { centerOff, halfOff } = offsets[i];
+        const theta = visualOffsetToAngle(centerOff);
+        const a0 = theta - halfOff;
+        const a1 = theta + halfOff;
 
-      const sector = sectorItems[i];
-      sector.baseOff = centerOff;
-      sector.visOffStart = centerOff - halfOff;
-      sector.visOffEnd = centerOff + halfOff;
-      sector.theta = theta;
+        const innerR = semi ? rIn + 1.5 - 2.0 * h : rIn + 2.0 - 2.5 * h;
+        const outerR = semi ? rOut + SEMI_HOVER_EXPAND * h : rOut;
 
-      const d = semi
-        ? describeRoundedAnnularWedge(pivotX, pivotY, innerR, outerR, a0, a1, 3.8, 7.5 + 2 * h)
-        : describeAnnularWedge(pivotX, pivotY, innerR, outerR, a0, a1);
-      sector.el.setAttribute("d", d);
+        const sector = sectorItems[i];
+        sector.baseOff = centerOff;
+        sector.visOffStart = centerOff - halfOff;
+        sector.visOffEnd = centerOff + halfOff;
+        sector.theta = theta;
 
-      if (i === activeArcEl?.__activeIdx && activeArcEl) {
-        const arcHalf = Math.min(semi ? 0.24 : 0.19, halfOff * 0.68);
-        activeArcEl.setAttribute(
-          "d",
-          describeArc(pivotX, pivotY, rIn + 2.5, theta - arcHalf, theta + arcHalf)
-        );
+        const d = semi
+          ? describeRoundedAnnularWedge(pivotX, pivotY, innerR, outerR, a0, a1, 3.8, 7.5 + 2 * h)
+          : describeAnnularWedge(pivotX, pivotY, innerR, outerR, a0, a1);
+        if (sector.lastD !== d) {
+          sector.lastD = d;
+          sector.el.setAttribute("d", d);
+        }
+
+        if (i === activeArcEl?.__activeIdx && activeArcEl) {
+          const arcHalf = Math.min(semi ? 0.24 : 0.19, halfOff * 0.68);
+          const arcD = describeArc(pivotX, pivotY, rIn + 2.5, theta - arcHalf, theta + arcHalf);
+          if (activeArcEl.__lastD !== arcD) {
+            activeArcEl.__lastD = arcD;
+            activeArcEl.setAttribute("d", arcD);
+          }
+        }
+
+        const node = nodeItems[i];
+        if (node) {
+          const nodeR = rNode + (semi ? 5.5 : 3.5) * h;
+          node.theta = theta;
+          node.nx = pivotX + nodeR * Math.cos(theta);
+          node.ny = pivotY + nodeR * Math.sin(theta);
+        }
       }
+    }
 
-      const node = nodeItems[i];
-      if (node) {
-        const nodeR = rNode + (semi ? 5.5 : 3.5) * h;
-        const nx = pivotX + nodeR * Math.cos(theta);
-        const ny = pivotY + nodeR * Math.sin(theta);
-        node.theta = theta;
-        node.nx = nx;
-        node.ny = ny;
-        node.el.style.left = `${nx.toFixed(1)}px`;
-        node.el.style.top = `${ny.toFixed(1)}px`;
-
-        const p = clamp01(openProgress);
+    if (updateNodes) {
+      for (let i = 0; i < count; i++) {
+        const node = nodeItems[i];
+        if (!node) {
+          continue;
+        }
+        const h = clamp01(sectorHovers[i] || 0);
         const hoverScale = (semi ? 0.26 : 0.08) * h;
-        if (reducedMotion()) {
-          node.el.style.opacity = "1";
-          node.el.style.transform = `translate(-50%, -50%) scale(${(1 + hoverScale).toFixed(4)})`;
+        if (reduce) {
+          if (node.lastOpacity !== "1") {
+            node.lastOpacity = "1";
+            node.el.style.opacity = "1";
+          }
+          const tf = `translate3d(${node.nx.toFixed(1)}px, ${node.ny.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(1 + hoverScale).toFixed(4)})`;
+          if (node.lastTransform !== tf) {
+            node.lastTransform = tf;
+            node.el.style.transform = tf;
+          }
         } else {
           const start = count > 1 ? (i / count) * 0.16 : 0;
           const localT = clamp01((p - start) / (1 - start));
           const ease = 1 - (1 - localT) * (1 - localT);
           const pull = (semi ? 9 : 8) * (1 - ease);
-          const dirX = Math.cos(theta);
-          const dirY = Math.sin(theta);
+          const posX = node.nx - Math.cos(node.theta) * pull;
+          const posY = node.ny - Math.sin(node.theta) * pull;
           const nodeScale = 0.88 + 0.12 * ease + hoverScale;
-          node.el.style.opacity = ease.toFixed(3);
-          node.el.style.transform =
-            `translate(calc(-50% - ${(dirX * pull).toFixed(2)}px), ` +
-            `calc(-50% - ${(dirY * pull).toFixed(2)}px)) ` +
-            `scale(${nodeScale.toFixed(4)})`;
+          const op = ease.toFixed(3);
+          const tf =
+            `translate3d(${posX.toFixed(2)}px, ${posY.toFixed(2)}px, 0) ` +
+            `translate(-50%, -50%) scale(${nodeScale.toFixed(4)})`;
+          if (node.lastOpacity !== op) {
+            node.lastOpacity = op;
+            node.el.style.opacity = op;
+          }
+          if (node.lastTransform !== tf) {
+            node.lastTransform = tf;
+            node.el.style.transform = tf;
+          }
         }
       }
     }
 
-    if (dialArcEl && count > 0) {
+    if (updateDial && dialArcEl && count > 0) {
       const dialTheta = visualOffsetToAngle(dialOffset);
       const halfSpan = Math.min(semi ? 0.26 : 0.22, halfWedgeRad * 0.72);
       const arcR = semi ? Math.max(10, rIn - 1.5) : rIn + 2.5;
-      dialArcEl.setAttribute(
-        "d",
-        describeArc(pivotX, pivotY, arcR, dialTheta - halfSpan, dialTheta + halfSpan)
-      );
+      const dialD = describeArc(pivotX, pivotY, arcR, dialTheta - halfSpan, dialTheta + halfSpan);
+      if (dialArcEl.__lastD !== dialD) {
+        dialArcEl.__lastD = dialD;
+        dialArcEl.setAttribute("d", dialD);
+      }
     }
   }
 
@@ -896,7 +978,7 @@
     svgEl.setAttribute("viewBox", `0 0 ${cardWidth} ${dialHeight}`);
 
     // 中心轴心严格对称（半圆模式直接使用上凸半圆拱盒体，消除 clip-path 底边断线）
-    const hubRadius = semi ? Math.max(13, rIn - 3) : rIn;
+    const hubRadius = semi ? Math.max(10, rIn - 4) : rIn;
     const hubDiameter = hubRadius * 2;
     hubEl.style.width = `${hubDiameter}px`;
     if (semi) {
@@ -1029,13 +1111,14 @@
     const { activeId } = getWorkspacesData();
     currentActiveId = activeId;
     const highlightIdx = hoveredIdx >= 0 ? hoveredIdx : isSemicircleMode() ? pinnedIdx : -1;
+    const counts = getWorkspaceUnloadableCounts(activeId);
 
     for (let i = 0; i < nodeItems.length; i++) {
       const item = nodeItems[i];
       const sector = sectorItems[i];
       const isActive = item.ws.uuid === activeId;
       const isHovered = i === highlightIdx;
-      const count = getUnloadableTabs(item.ws.uuid).length;
+      const count = counts.byWorkspace.get(item.ws.uuid) || 0;
 
       item.el.toggleAttribute("data-active", isActive);
       item.el.toggleAttribute("data-hovered", isHovered);
@@ -1058,10 +1141,10 @@
       activeArcEl.setAttribute("data-dimmed", highlightIdx >= 0 ? "true" : "false");
     }
 
-    updateHubReadout();
+    updateHubReadout(counts);
   }
 
-  function updateHubReadout() {
+  function updateHubReadout(counts = null) {
     if (!hubIconEl || !hubMetaEl || !footerUnloadActiveBtn) {
       return;
     }
@@ -1073,9 +1156,10 @@
     }
 
     const semi = isSemicircleMode();
-    const targetCount = getUnloadableTabs(targetWs.uuid).length;
-    const activeCount = activeWs ? getUnloadableTabs(activeWs.uuid).length : 0;
-    const otherCount = getOtherUnloadableTabs(currentActiveId).length;
+    const resolvedCounts = counts || getWorkspaceUnloadableCounts(currentActiveId);
+    const targetCount = resolvedCounts.byWorkspace.get(targetWs.uuid) || 0;
+    const activeCount = activeWs ? (resolvedCounts.byWorkspace.get(activeWs.uuid) || 0) : 0;
+    const otherCount = resolvedCounts.otherCount;
 
     renderIconInto(hubIconEl, resolveIcon(targetWs));
 
@@ -1099,9 +1183,9 @@
 
     if (actionCount > 0) {
       footerUnloadActiveText.textContent = semi
-        ? cardWidth < 146
+        ? cardWidth >= 176
           ? `卸载 ${actionCount}`
-          : "卸载"
+          : `${actionCount}`
         : compactBtns
           ? `卸载(${actionCount})`
           : `卸载 (${actionCount})`;
@@ -1155,51 +1239,60 @@
     refreshDynamicState();
   }
 
+  let wheelWillChange = false;
+
   // ---- 逐帧物理渲染 -------------------------------------------------------
-  function applyAnimationFrame() {
+  function applyAnimationFrame(dirty = { open: true, sectors: true, dial: true }) {
     if (!hostEl || !wheelEl) {
       return;
     }
 
     const p = clamp01(openProgress);
     const reduce = reducedMotion();
-    const reduceTrans = reducedTransparency();
 
     if (p <= 0.001 && !wantOpen) {
-      hostEl.style.opacity = "0";
       hostEl.style.visibility = "hidden";
       hostEl.removeAttribute("data-active");
+      wheelEl.style.opacity = "0";
+      if (wheelWillChange) {
+        wheelEl.style.willChange = "";
+        wheelWillChange = false;
+      }
       wheelEl.style.transform = "translate3d(0, 6px, 0) scale(0.86)";
-      wheelEl.style.removeProperty("--zenwashi-wheel-backdrop-blur");
       setCompactKeepOpen(false);
       return;
     }
 
-    hostEl.style.visibility = "visible";
-    hostEl.setAttribute("data-active", "true");
-    hostEl.style.opacity = p.toFixed(3);
+    if (dirty.open !== false) {
+      hostEl.style.visibility = "visible";
+      hostEl.setAttribute("data-active", "true");
+      wheelEl.style.opacity = p.toFixed(3);
 
-    if (reduce) {
-      wheelEl.style.transform = "translate3d(0, 0, 0) scale(1)";
-      wheelEl.style.removeProperty("--zenwashi-wheel-backdrop-blur");
-    } else {
-      const scale = 0.86 + 0.14 * p;
-      const liftY = 8 * (1 - p);
-      wheelEl.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-      if (!reduceTrans) {
-        const blurPx = 6 + 16 * p;
-        wheelEl.style.setProperty("--zenwashi-wheel-backdrop-blur", `${blurPx.toFixed(1)}px`);
+      if (reduce) {
+        wheelEl.style.transform = "translate3d(0, 0, 0) scale(1)";
       } else {
-        wheelEl.style.removeProperty("--zenwashi-wheel-backdrop-blur");
+        const scale = 0.86 + 0.14 * p;
+        const liftY = 8 * (1 - p);
+        wheelEl.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
       }
     }
 
-    updateSectorGeometry();
+    if (dirty.open !== false || dirty.sectors || dirty.dial) {
+      updateSectorGeometry({
+        sectors: dirty.sectors,
+        nodes: dirty.open !== false || dirty.sectors,
+        dial: dirty.dial,
+      });
+    }
   }
 
   function ensureAnimationLoop() {
     if (rafId) {
       return;
+    }
+    if (wheelEl && !wheelWillChange && !reducedMotion()) {
+      wheelEl.style.willChange = "transform, opacity";
+      wheelWillChange = true;
     }
     lastFrameTime = win.performance.now();
     rafId = win.requestAnimationFrame(onAnimationFrame);
@@ -1212,12 +1305,20 @@
 
     const reduce = reducedMotion();
     let active = false;
+    let openDirty = false;
+    let sectorsDirty = false;
+    let dialDirty = false;
 
     const target = wantOpen ? 1 : 0;
+    const prevOpen = openProgress;
     if (reduce) {
       openProgress = target;
       openVelocity = 0;
-    } else {
+      openDirty = prevOpen !== openProgress;
+    } else if (
+      Math.abs(target - openProgress) > SETTLE_DIST ||
+      Math.abs(openVelocity) > SETTLE_VEL
+    ) {
       const [nextP, nextV] = stepCriticallyDamped(
         openProgress,
         openVelocity,
@@ -1227,6 +1328,7 @@
       );
       openProgress = clamp(nextP, 0, 1.04);
       openVelocity = nextV;
+      openDirty = true;
       if (
         Math.abs(target - openProgress) > SETTLE_DIST ||
         Math.abs(openVelocity) > SETTLE_VEL
@@ -1236,6 +1338,10 @@
         openProgress = target;
         openVelocity = 0;
       }
+    } else if (openProgress !== target) {
+      openProgress = target;
+      openVelocity = 0;
+      openDirty = true;
     }
 
     // 每扇区独立放大/收缩弹簧（Mac Dock 径向放大）
@@ -1244,7 +1350,10 @@
     for (let i = 0; i < sectorHovers.length; i++) {
       const targetH = i === activeHoverIdx ? 1 : 0;
       if (reduce) {
-        sectorHovers[i] = targetH;
+        if (sectorHovers[i] !== targetH) {
+          sectorHovers[i] = targetH;
+          sectorsDirty = true;
+        }
         sectorHoverVels[i] = 0;
       } else if (
         Math.abs(targetH - sectorHovers[i]) > 0.003 ||
@@ -1259,15 +1368,20 @@
         );
         sectorHovers[i] = clamp01(nextH);
         sectorHoverVels[i] = nextHv;
+        sectorsDirty = true;
         active = true;
-      } else {
+      } else if (sectorHovers[i] !== targetH) {
         sectorHovers[i] = targetH;
         sectorHoverVels[i] = 0;
+        sectorsDirty = true;
       }
     }
 
     if (reduce) {
-      dialOffset = dialTargetOffset;
+      if (dialOffset !== dialTargetOffset) {
+        dialOffset = dialTargetOffset;
+        dialDirty = true;
+      }
       dialVelocity = 0;
     } else if (
       Math.abs(dialTargetOffset - dialOffset) > 0.003 ||
@@ -1282,15 +1396,20 @@
       );
       dialOffset = nextD;
       dialVelocity = velD;
+      dialDirty = true;
       active = true;
-    } else {
+    } else if (dialOffset !== dialTargetOffset) {
       dialOffset = dialTargetOffset;
       dialVelocity = 0;
+      dialDirty = true;
     }
 
     if (!isDragging) {
       if (reduce) {
-        scrollOffset = scrollTarget;
+        if (scrollOffset !== scrollTarget) {
+          scrollOffset = scrollTarget;
+          sectorsDirty = true;
+        }
         scrollVelocity = 0;
       } else if (
         Math.abs(scrollTarget - scrollOffset) > 0.002 ||
@@ -1305,17 +1424,22 @@
         );
         scrollOffset = nextS;
         scrollVelocity = velS;
+        sectorsDirty = true;
         active = true;
-      } else {
+      } else if (scrollOffset !== scrollTarget) {
         scrollOffset = scrollTarget;
         scrollVelocity = 0;
+        sectorsDirty = true;
       }
     }
 
-    applyAnimationFrame();
+    applyAnimationFrame({ open: openDirty, sectors: sectorsDirty, dial: dialDirty });
 
     if (active) {
       rafId = win.requestAnimationFrame(onAnimationFrame);
+    } else if (wheelEl && wheelWillChange) {
+      wheelEl.style.willChange = "";
+      wheelWillChange = false;
     }
   }
 
@@ -1336,6 +1460,13 @@
       win.clearTimeout(leaveTimer);
       leaveTimer = 0;
     }
+    const openTooltip = doc.querySelector("tooltip[open]");
+    if (openTooltip) {
+      const tipOrigin = openTooltip.triggerNode || doc.tooltipNode;
+      if (!tipOrigin || tipOrigin.closest?.("#zen-workspaces-button, #zenwashi-workspace-wheel")) {
+        openTooltip.hidePopup?.();
+      }
+    }
 
     if (!wantOpen && openProgress <= 0.02) {
       dragMoved = false;
@@ -1355,6 +1486,7 @@
       if (sectorItems[activeIdx]) {
         dialOffset = sectorItems[activeIdx].baseOff;
         dialTargetOffset = dialOffset;
+        updateSectorGeometry({ sectors: false, nodes: false, dial: true });
       }
     } else {
       const layoutInfo = computeLayout(workspaces.length);
@@ -1519,7 +1651,7 @@
         dragLastTime = now;
         scrollOffset = bounded;
         scrollTarget = clamp(bounded, -scrollBound, scrollBound);
-        updateSectorGeometry();
+        updateSectorGeometry({ sectors: true, nodes: true, dial: false });
         return;
       }
     }
@@ -1635,11 +1767,18 @@
     }
     if (
       target.localName === "tooltip" &&
-      (wantOpen || triggerHovered || wheelHovered || bridgeHovered) &&
-      doc.tooltipNode?.closest?.("#zen-workspaces-button, #zenwashi-workspace-wheel .zenwashi-wheel-node-btn")
+      (wantOpen || openProgress > 0.01 || triggerHovered || wheelHovered || bridgeHovered)
     ) {
-      e.preventDefault();
-      return;
+      const tipOrigin = target.triggerNode || doc.tooltipNode;
+      if (
+        !tipOrigin ||
+        tipOrigin.closest?.(
+          "#zen-workspaces-button, #zenwashi-workspace-wheel .zenwashi-wheel-node-btn, #zenwashi-workspace-wheel-bridge"
+        )
+      ) {
+        e.preventDefault();
+        return;
+      }
     }
 
     const tag = target.localName;
@@ -1718,6 +1857,8 @@
       Services.prefs.addObserver(STYLE_PREF, prefObserver);
     } catch {}
 
+    refreshMediaCaches();
+
     if (triggerEl.matches(":hover")) {
       onTriggerEnter();
     }
@@ -1750,6 +1891,10 @@
     win.removeEventListener("resize", onTabOrLayoutChange);
     win.removeEventListener("keydown", onKeyDown, true);
     doc.removeEventListener("popupshowing", onContextPopupShowing, true);
+    try {
+      reducedMotionMedia?.removeEventListener?.("change", onReducedMotionChange);
+      reducedTransparencyMedia?.removeEventListener?.("change", onReducedTransparencyChange);
+    } catch {}
     try {
       Services.prefs.removeObserver(PREF, prefObserver);
       Services.prefs.removeObserver(STYLE_PREF, prefObserver);

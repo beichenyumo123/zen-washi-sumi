@@ -58,6 +58,13 @@
         "chrome://browser/content/browser.xhtml"
       ]
     },
+    "js/pdf-enhancements.uc.js": {
+      "name": "Washi PDF reader enhancements",
+      "description": "Adds click-blank-to-deselect and a right-edge hover capsule outline drawer to the built-in PDF viewer.",
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    },
     "js/workspace-wheel.uc.js": {
       "name": "Washi radial workspace wheel",
       "description": "Spring-driven radial workspace dial on hovering the bottom workspace icons, supporting icon+name switching and workspace unloading.",

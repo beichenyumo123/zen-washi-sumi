@@ -296,4 +296,14 @@
     transition-duration: 0ms !important;
     transition-delay: 0ms !important;
   }
+
+  :is(#zen-essentials-container, #zen-essentials, .zen-essentials-container) .tabbrowser-tab .tab-background,
+  .tabbrowser-tab[zen-essential="true"] .tab-background,
+  :is(#zen-essentials-container, #zen-essentials, .zen-essentials-container) .tabbrowser-tab .tab-icon-image,
+  .tabbrowser-tab[zen-essential="true"] .tab-icon-image {
+    animation: none !important;
+    translate: none !important;
+    transform: none !important;
+    transition-duration: 0ms !important;
+  }
 }
