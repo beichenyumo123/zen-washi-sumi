@@ -36,6 +36,8 @@
   const washiSamplingModePref = 'zenwashi.urlbar.sampling';
   const washiContentRadiusPref = 'zenwashi.content.radius';
   const washiContentMarginPref = 'zenwashi.content.margin';
+  const washiTabRadiusPref = 'zenwashi.tab.radius';
+  const washiEssentialsRadiusPref = 'zenwashi.essentials.radius';
   const liveSamplingIntervals = Object.freeze({
     relaxed: 2000,
     eager: 500
@@ -2225,10 +2227,14 @@
     const gap = readBoolPref(framePaddingDisabledPref, false)
       ? '0px'
       : normalizeCssLength(readStringPref(washiContentMarginPref, readStringPref(frameGapPref, '10px')), '10px');
+    const tabRadius = normalizeCssLength(readStringPref(washiTabRadiusPref, '8px'), '8px');
+    const essentialsRadius = normalizeCssLength(readStringPref(washiEssentialsRadiusPref, '8px'), '8px');
     const shadowPreset = normalizeFrameShadowPreset(readStringPref(frameShadowPref, 'standard'));
 
     setStylePropertyIfChanged(rootStyle, '--blended-addressbar-frame-radius', radius);
     setStylePropertyIfChanged(rootStyle, '--blended-addressbar-frame-gap', gap);
+    setStylePropertyIfChanged(rootStyle, '--zenwashi-tab-radius', tabRadius);
+    setStylePropertyIfChanged(rootStyle, '--zenwashi-essentials-radius', essentialsRadius);
     root.setAttribute('data-blended-addressbar-frame-shadow', shadowPreset);
     for (const id of ['zen-appcontent-wrapper', 'zen-tabbox-wrapper']) {
       const frame = chromeDoc.getElementById(id);
@@ -2255,7 +2261,7 @@
         if (topic === 'nsPref:changed' && changed === 'zen.view.compact.hide-toolbar') {
           schedulePaneCornerRadiiUpdate();
         }
-        if (topic === 'nsPref:changed' && (framePrefNames.has(changed) || changed === washiContentRadiusPref || changed === washiContentMarginPref)) {
+        if (topic === 'nsPref:changed' && (framePrefNames.has(changed) || changed === washiContentRadiusPref || changed === washiContentMarginPref || changed === washiTabRadiusPref || changed === washiEssentialsRadiusPref)) {
           applyFramePrefs();
           schedulePaneCornerRadiiUpdate();
         }

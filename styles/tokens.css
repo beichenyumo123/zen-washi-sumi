@@ -6,9 +6,9 @@
    1. Zen Theme Engine Tokens (与原生编辑主题完全对齐)
    ----------------------------------------------------------------------------- */
 :root {
-  /* 基础几何参数 */
-  --zenwashi-tab-radius: 8px;
-  --zenwashi-essentials-radius: 8px;
+  /* 基础几何参数：--zenwashi-tab-radius 与 --zenwashi-essentials-radius 由 Sine
+     及 blended-bar.uc.js 实时注入，不在此处硬写默认值以免覆盖用户设置（各样式表
+     已通过 var(..., 8px) 提供默认兜底）。 */
   --zenwashi-content-radius: 18px;
   --zenwashi-content-margin: 10px;
   /* 圆角形状：round = 普通圆弧（CSS 默认）；squircle = 连续圆角（超椭圆）。
